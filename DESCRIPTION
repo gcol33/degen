@@ -5,9 +5,9 @@ Authors@R:
     person("Gilles", "Colling", email = "gilles.colling051@gmail.com",
            role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0003-3070-6066"))
-Description: Tools for detecting whether statistical model specifications
-    are 'observationally equivalent', diagnosing identifiability problems,
-    and characterizing equivalence classes among competing formulations.
+Description: Tools for detecting whether statistical model specifications are
+    observationally equivalent, diagnosing identifiability problems, and
+    characterizing equivalence classes among competing formulations.
 Language: en-US
 License: MIT + file LICENSE
 URL: https://github.com/gcol33/degen, https://gcol33.github.io/degen

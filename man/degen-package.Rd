@@ -6,7 +6,7 @@
 \alias{degen-package}
 \title{degen: Detect Observational Equivalence and Non-Identifiability in Models}
 \description{
-Tools for detecting whether statistical model specifications are 'observationally equivalent', diagnosing identifiability problems, and characterizing equivalence classes among competing formulations.
+Tools for detecting whether statistical model specifications are observationally equivalent, diagnosing identifiability problems, and characterizing equivalence classes among competing formulations.
 }
 \seealso{
 Useful links:
