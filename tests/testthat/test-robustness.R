@@ -241,3 +241,32 @@ test_that("symbolic_fisher falls back when a closed form does not fit the spec",
   expect_identical(dim(info2$matrix), c(2L, 2L))
   expect_true(all(is.finite(info2$matrix)))
 })
+
+# Model fitting --------------------------------------------------------------
+
+test_that("fit_model reports data without a finite log-likelihood", {
+  set.seed(1)
+  y <- rexp(30)
+
+  expect_error(fit_model(model_spec_normal(), c(y, NA)),
+               "`y` contains 1 missing value")
+  expect_error(fit_model(model_spec_exponential(), c(y, NA, NA)),
+               "`y` contains 2 missing value")
+  expect_error(fit_model(model_spec_exponential(), -y), "support of the model")
+  expect_error(fit_model(model_spec_normal(), c(y, Inf)), "support of the model")
+})
+
+test_that("fit_model accepts missing values the log-likelihood handles", {
+  set.seed(1)
+  y <- rnorm(50, mean = 5, sd = 2)
+  spec <- model_spec(
+    loglik_fn = function(y, mu, sigma) {
+      sum(dnorm(y, mu, sigma, log = TRUE), na.rm = TRUE)
+    },
+    par_names = c("mu", "sigma"),
+    par_bounds = list(sigma = c(1e-6, Inf)),
+    name = "Normal, missing values skipped"
+  )
+
+  expect_equal(fit_model(spec, c(y, NA))$par, fit_model(spec, y)$par)
+})

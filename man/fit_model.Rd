@@ -31,6 +31,13 @@ A list with:
 \description{
 Find maximum likelihood estimates for a model_spec.
 }
+\details{
+\code{y} is passed to the log-likelihood function unchanged, so missing values
+are allowed only if that function handles them. An error is raised when the
+log-likelihood is not finite at the parameter values the search ends on,
+for example because \code{y} contains \code{NA} or lies outside the support of the
+model.
+}
 \examples{
 spec <- model_spec_normal()
 y <- rnorm(100, mean = 5, sd = 2)

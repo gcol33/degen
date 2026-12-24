@@ -22,6 +22,13 @@
 #'   \item{y}{The data}
 #' }
 #'
+#' @details
+#' `y` is passed to the log-likelihood function unchanged, so missing values
+#' are allowed only if that function handles them. An error is raised when the
+#' log-likelihood is not finite at the parameter values the search ends on,
+#' for example because `y` contains `NA` or lies outside the support of the
+#' model.
+#'
 #' @export
 #'
 #' @examples
@@ -57,18 +64,21 @@ fit_model <- function(spec, y, start = NULL, method = "L-BFGS-B", ...) {
 
     # For normal distribution, use sample statistics
     if (!is.null(spec$name) && grepl("normal", tolower(spec$name))) {
-      if ("mu" %in% spec$par_names) start["mu"] <- mean(y)
-      if ("sigma" %in% spec$par_names) start["sigma"] <- stats::sd(y)
+      y_finite <- y[is.finite(y)]
+      moments <- c(mu = mean(y_finite), sigma = stats::sd(y_finite))
+      moments <- moments[is.finite(moments) & names(moments) %in% spec$par_names]
+      start[names(moments)] <- moments
     }
+  }
+
+  loglik_at <- function(par) {
+    names(par) <- spec$par_names
+    tryCatch(loglik(spec, y, par), error = function(e) -Inf)
   }
 
   # Objective function (negative log-likelihood for minimization)
   objective <- function(par) {
-    names(par) <- spec$par_names
-    ll <- tryCatch(
-      loglik(spec, y, par),
-      error = function(e) -Inf
-    )
+    ll <- loglik_at(par)
     if (!is.finite(ll)) return(1e10)  # Large penalty for invalid regions
     -ll
   }
@@ -83,6 +93,19 @@ fit_model <- function(spec, y, start = NULL, method = "L-BFGS-B", ...) {
     hessian = TRUE,
     ...
   )
+
+  if (!is.finite(loglik_at(result$par))) {
+    n_missing <- sum(is.na(y))
+    stop(
+      sprintf("No finite log-likelihood found for model '%s'", spec$name),
+      if (n_missing > 0) {
+        sprintf("; `y` contains %d missing value(s)", n_missing)
+      } else {
+        "; check that `y` lies in the support of the model"
+      },
+      call. = FALSE
+    )
+  }
 
   # Extract MLE
   mle <- result$par
