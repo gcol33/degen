@@ -1,3 +1,12 @@
+# degen (development version)
+
+* `compare_surfaces()` now refines each likelihood match with Newton steps, so models with identical likelihoods are reported as equivalent at the default `tol = 1e-6`. Before, the optimizer's parameter tolerance left discrepancies near 1e-5, and pairs such as Exponential vs Gamma(shape = 1) were reported as not equivalent unless `tol` was relaxed. This also affects `equivalence_classes()`, `compare_all_pairs()`, `find_equivalent_to()` and the sensitivity functions.
+* `compare_surfaces()` no longer reports equivalence when a model's log-likelihood is not finite at any sampled point (for example data outside the model's support). It warns and returns `equivalent = FALSE` with `max_discrepancy = NA`.
+* `equivalence_classes()` returns a correct `membership` vector when `specs` has missing or duplicated names; unnamed elements are named `model_<i>`.
+* `profile_ci()` no longer fails when the profile grid contains points where the log-likelihood is `NaN`, and `profile_likelihood()` returns an empty data frame when the parameter sits on its bound.
+* `fisher_analytical()` and `symbolic_fisher()` use the number of trials of `model_spec_binomial()`; before, the binomial information assumed one trial.
+* `symbolic_fisher()` uses the closed form for `model_spec_lognormal()` and falls back to numerical computation when a closed form does not cover the spec's parameters (negative binomial, single-parameter normal, gamma with scale); these cases raised an error before.
+
 # degen 0.15.0
 
 * Code elegance improvements:
