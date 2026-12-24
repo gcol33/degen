@@ -60,9 +60,16 @@ symbolic_fisher <- function(spec,
 
   if (!is.null(dist)) {
     info_mat <- tryCatch(
-      compute_analytical_fisher(dist, par, n),
+      compute_analytical_fisher(dist, par, n, size = binomial_trials(spec)),
       error = function(e) NULL
     )
+  }
+
+  # A closed form only applies when it covers exactly the spec's parameters
+  # under the names the formula expects
+  if (!is.null(info_mat) &&
+      (!all(dim(info_mat) == spec$n_par) || !all(is.finite(info_mat)))) {
+    info_mat <- NULL
   }
 
   if (is.null(info_mat)) {
@@ -117,6 +124,7 @@ detect_distribution <- function(name) {
     exponential = "exponential|exp",
     poisson = "poisson",
     gamma = "gamma",
+    negbinomial = "negbinom|negative[ _-]?binomial",
     binomial = "binomial|binom",
     beta = "beta",
     weibull = "weibull"
@@ -135,7 +143,7 @@ detect_distribution <- function(name) {
 
 #' Compute analytical Fisher information for known distributions
 #' @noRd
-compute_analytical_fisher <- function(dist, par, n) {
+compute_analytical_fisher <- function(dist, par, n, size = 1) {
   switch(dist,
     normal = {
       mu <- par["mu"]
@@ -168,7 +176,7 @@ compute_analytical_fisher <- function(dist, par, n) {
     binomial = {
       prob <- par["prob"]
       if (is.na(prob)) prob <- par["p"]
-      matrix(n / (prob * (1 - prob)), nrow = 1)
+      matrix(n * size / (prob * (1 - prob)), nrow = 1)
     },
     beta = {
       a <- par["shape1"]
@@ -183,8 +191,8 @@ compute_analytical_fisher <- function(dist, par, n) {
       matrix(c(I_11, I_12, I_12, I_22), nrow = 2)
     },
     lognormal = {
-      mu <- par["mu"]
-      sigma <- par["sigma"]
+      sigma <- par["sdlog"]
+      if (is.na(sigma)) sigma <- par["sigma"]
       # Same as normal on the log scale
       matrix(c(n / sigma^2, 0, 0, 2 * n / sigma^2), nrow = 2)
     },

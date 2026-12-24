@@ -49,7 +49,7 @@ fisher_analytical <- function(spec, y, par, distribution = NULL) {
     "exponential" = fisher_exponential(n, par),
     "poisson" = fisher_poisson(n, par),
     "gamma" = fisher_gamma(n, par),
-    "binomial" = fisher_binomial(n, par),
+    "binomial" = fisher_binomial(n, par, binomial_trials(spec)),
     "beta" = fisher_beta(n, par),
     "lognormal" = fisher_lognormal(n, par),
     {
@@ -89,32 +89,6 @@ fisher_analytical <- function(spec, y, par, distribution = NULL) {
     ),
     class = "fisher_info"
   )
-}
-
-#' Detect distribution from name
-#' @noRd
-detect_distribution <- function(name) {
-  name_lower <- tolower(name)
-
-  patterns <- list(
-    "normal" = c("normal", "gaussian"),
-    "exponential" = c("exponential", "exp"),
-    "poisson" = c("poisson", "pois"),
-    "gamma" = c("gamma"),
-    "binomial" = c("binomial", "binom"),
-    "beta" = c("beta"),
-    "lognormal" = c("lognormal", "log-normal", "log normal")
-  )
-
-  for (dist in names(patterns)) {
-    for (pattern in patterns[[dist]]) {
-      if (grepl(pattern, name_lower, fixed = TRUE)) {
-        return(dist)
-      }
-    }
-  }
-
-  NULL
 }
 
 #' Fisher information for Normal distribution
@@ -177,18 +151,28 @@ fisher_gamma <- function(n, par) {
 
 #' Fisher information for Binomial distribution
 #' @noRd
-fisher_binomial <- function(n, par) {
+fisher_binomial <- function(n, par, size = 1) {
   if (!"prob" %in% names(par)) {
     stop("Binomial distribution requires parameter 'prob'", call. = FALSE)
   }
-  # Note: n here is number of observations, not number of trials
-  # Trials should be encoded in the spec
   prob <- par["prob"]
 
-  # I(prob) = n * size / (prob * (1 - prob))
-  # Since we don't have 'size' here, we estimate from data
-  # For simplicity, assume size = 1 (Bernoulli)
-  matrix(n / (prob * (1 - prob)), nrow = 1)
+  # I(prob) = n * size / (prob * (1 - prob)), with n observations of
+  # `size` trials each
+  matrix(n * size / (prob * (1 - prob)), nrow = 1)
+}
+
+#' Number of trials per observation of a binomial model
+#'
+#' Specs built by `model_spec_binomial()` record their number of trials;
+#' any other spec is treated as Bernoulli (one trial).
+#'
+#' @param spec A model_spec object
+#'
+#' @return Numeric scalar
+#' @noRd
+binomial_trials <- function(spec) {
+  if (is.null(spec$size)) 1 else spec$size
 }
 
 #' Fisher information for Beta distribution

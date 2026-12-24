@@ -177,7 +177,7 @@ model_spec_poisson <- function(name = "Poisson") {
 model_spec_binomial <- function(size, name = "Binomial") {
   if (missing(size)) stop("`size` (number of trials) is required", call. = FALSE)
   n <- size
-  model_spec(
+  spec <- model_spec(
     loglik_fn = function(y, prob) {
       sum(stats::dbinom(y, size = n, prob = prob, log = TRUE))
     },
@@ -185,6 +185,8 @@ model_spec_binomial <- function(size, name = "Binomial") {
     par_bounds = list(prob = c(1e-10, 1 - 1e-10)),
     name = paste0(name, "(n=", size, ")")
   )
+  spec$size <- size
+  spec
 }
 
 #' Create model_spec for Beta distribution
