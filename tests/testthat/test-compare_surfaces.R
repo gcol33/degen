@@ -395,3 +395,21 @@ test_that("optimization method separates models with different ranges", {
     expect_false(result$equivalent)
   }
 })
+
+test_that("plot methods draw exact matches and directions without evidence", {
+  pair <- equivalence_pair(make_exp_spec(), make_gamma1_spec())
+
+  set.seed(42)
+  y <- rexp(30, rate = 2)
+  result <- compare_surfaces(pair, y, n_points = 5, progress = FALSE)
+  expect_equal(result$max_discrepancy, 0)
+
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+
+  expect_no_error(plot(result))
+  expect_no_error(plot(result, type = "histogram"))
+
+  result$evidence$A_to_B$discrepancy <- NA_real_
+  expect_no_error(plot(result))
+})

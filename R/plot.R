@@ -158,55 +158,61 @@ plot_discrepancy_points <- function(x, main = NULL, ...) {
   # Tolerance line
   tol <- x$tol
 
-  # A -> B direction
-  ev_ab <- evidence$A_to_B
-  if (!is.null(ev_ab) && nrow(ev_ab) > 0) {
-    disc_ab <- ev_ab$discrepancy
-    idx <- seq_along(disc_ab)
-
-    # Color by pass/fail
-    cols <- ifelse(disc_ab < tol, "steelblue", "firebrick")
-
-    graphics::plot(
-      idx, disc_ab,
-      pch = 19, col = cols,
-      xlab = "Sample point",
-      ylab = "Discrepancy",
-      main = expression(A %->% B),
-      log = "y",
-      ...
-    )
-    graphics::abline(h = tol, lty = 2, col = "gray50")
-    graphics::mtext(sprintf("Max: %.2e", max(disc_ab, na.rm = TRUE)),
-                    side = 3, line = 0.2, cex = 0.7)
-  }
-
-  # B -> A direction
-  ev_ba <- evidence$B_to_A
-  if (!is.null(ev_ba) && nrow(ev_ba) > 0) {
-    disc_ba <- ev_ba$discrepancy
-    idx <- seq_along(disc_ba)
-
-    cols <- ifelse(disc_ba < tol, "steelblue", "firebrick")
-
-    graphics::plot(
-      idx, disc_ba,
-      pch = 19, col = cols,
-      xlab = "Sample point",
-      ylab = "Discrepancy",
-      main = expression(B %->% A),
-      log = "y",
-      ...
-    )
-    graphics::abline(h = tol, lty = 2, col = "gray50")
-    graphics::mtext(sprintf("Max: %.2e", max(disc_ba, na.rm = TRUE)),
-                    side = 3, line = 0.2, cex = 0.7)
-  }
+  plot_discrepancy_panel(evidence$A_to_B, tol, expression(A %->% B), ...)
+  plot_discrepancy_panel(evidence$B_to_A, tol, expression(B %->% A), ...)
 
   # Overall title
   equiv_str <- if (x$equivalent) "EQUIVALENT" else "NOT EQUIVALENT"
   graphics::mtext(equiv_str, outer = TRUE, line = -1.5, cex = 1.2,
                   col = if (x$equivalent) "darkgreen" else "firebrick")
+}
+
+#' Smallest discrepancy shown on a logarithmic axis
+#'
+#' An exact match has discrepancy zero, which a logarithmic axis cannot
+#' show; it is drawn at this value, the order of the machine epsilon.
+#' @noRd
+discrepancy_plot_floor <- 1e-16
+
+#' Plot the discrepancies of one direction on a logarithmic axis
+#'
+#' @param evidence Evidence data frame of one direction, or NULL
+#' @param tol Tolerance, drawn as a horizontal line
+#' @param main Panel title
+#' @param ... Passed to `graphics::plot()`
+#' @noRd
+plot_discrepancy_panel <- function(evidence, tol, main, ...) {
+  if (is.null(evidence) || nrow(evidence) == 0) {
+    return(invisible(NULL))
+  }
+
+  disc <- evidence$discrepancy
+  shown <- pmax(disc, discrepancy_plot_floor)
+  shown[!is.finite(shown)] <- NA_real_
+
+  if (all(is.na(shown))) {
+    graphics::plot.new()
+    graphics::title(main = main)
+    graphics::mtext("No evaluable points", side = 3, line = 0.2, cex = 0.7)
+    return(invisible(NULL))
+  }
+
+  # Color by pass/fail
+  cols <- ifelse(disc < tol, "steelblue", "firebrick")
+
+  graphics::plot(
+    seq_along(shown), shown,
+    pch = 19, col = cols,
+    xlab = "Sample point",
+    ylab = "Discrepancy",
+    main = main,
+    log = "y",
+    ...
+  )
+  graphics::abline(h = tol, lty = 2, col = "gray50")
+  graphics::mtext(sprintf("Max: %.2e", max(disc, na.rm = TRUE)),
+                  side = 3, line = 0.2, cex = 0.7)
+  invisible(NULL)
 }
 
 #' Plot histogram of discrepancies
@@ -220,7 +226,7 @@ plot_discrepancy_histogram <- function(x, main = "Discrepancy Distribution", ...
   all_disc <- all_disc[is.finite(all_disc)]
 
   graphics::hist(
-    log10(all_disc + 1e-16),
+    log10(pmax(all_disc, discrepancy_plot_floor)),
     breaks = 20,
     main = main,
     xlab = expression(log[10](discrepancy)),

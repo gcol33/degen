@@ -6,6 +6,7 @@
 * `compare_surfaces(method = "optimization")` no longer crashes R when both models have two or more parameters; the outer search uses `nlminb()` because L-BFGS-B cannot be nested in itself.
 * `compare_surfaces()` reports a discrepancy within floating-point rounding of the log-likelihood value as zero.
 * `compare_surfaces()` checks that `n_points` is a positive whole number.
+* `plot()` for a `surface_comparison` draws exact matches (discrepancy zero) at `1e-16` on its logarithmic axis and no longer fails when every discrepancy is zero or missing.
 * `compare_surfaces()` no longer reports equivalence when a model's log-likelihood is not finite at any sampled point (for example data outside the model's support). It warns and returns `equivalent = FALSE` with `max_discrepancy = NA`.
 * `equivalence_classes()` returns a correct `membership` vector when `specs` has missing or duplicated names; unnamed elements are named `model_<i>`.
 * `profile_ci()` no longer fails when the profile grid contains points where the log-likelihood is `NaN`, and `profile_likelihood()` returns an empty data frame when the parameter sits on its bound.
