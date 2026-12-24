@@ -1,0 +1,243 @@
+# Numerical accuracy of the likelihood match --------------------------------
+
+test_that("identical likelihoods are equivalent at the default tolerance", {
+  pair <- make_equivalent_pair()
+
+  set.seed(123)
+  y <- rexp(100, rate = 2)
+
+  grid <- compare_surfaces(pair, y, n_points = 20, progress = FALSE)
+  expect_true(grid$equivalent)
+  expect_lt(grid$max_discrepancy, 1e-9)
+
+  optim <- compare_surfaces(pair, y, n_points = 5, method = "optimization",
+                            progress = FALSE)
+  expect_true(optim$equivalent)
+  expect_lt(optim$max_discrepancy, 1e-9)
+})
+
+test_that("two-parameter reparameterization is equivalent at the default tolerance", {
+  sd_spec <- model_spec(
+    loglik_fn = function(y, mu, sigma) sum(dnorm(y, mu, sigma, log = TRUE)),
+    par_names = c("mu", "sigma"),
+    par_bounds = list(mu = c(-10, 10), sigma = c(0.1, 10)),
+    name = "Normal (sd)"
+  )
+  var_spec <- model_spec(
+    loglik_fn = function(y, m, v) sum(dnorm(y, m, sqrt(v), log = TRUE)),
+    par_names = c("m", "v"),
+    par_bounds = list(m = c(-10, 10), v = c(0.01, 100)),
+    name = "Normal (var)"
+  )
+
+  set.seed(3)
+  y <- rnorm(50, mean = 1, sd = 2)
+
+  result <- compare_surfaces(equivalence_pair(sd_spec, var_spec), y,
+                             n_points = 20, progress = FALSE)
+  expect_true(result$equivalent)
+})
+
+test_that("refining the match keeps a real discrepancy", {
+  set.seed(123)
+  y <- rexp(50, rate = 2)
+
+  result <- compare_surfaces(make_different_pair(), y, n_points = 30,
+                             progress = FALSE)
+  expect_false(result$equivalent)
+  expect_gt(result$max_discrepancy, 1)
+})
+
+test_that("refine_loglik_match finds the root and respects bounds", {
+  residual <- function(par) par[1]^2 - 2
+  refined <- refine_loglik_match(1.4, residual, lower = 0, upper = 10)
+  expect_equal(refined$par, sqrt(2), tolerance = 1e-12)
+  expect_lt(abs(refined$residual), 1e-12)
+
+  # No root inside the bounds: the residual is never increased
+  no_root <- function(par) par[1]^2 + 1
+  kept <- refine_loglik_match(0.5, no_root, lower = 0, upper = 10)
+  expect_lte(abs(kept$residual), no_root(0.5))
+  expect_gte(kept$par, 0)
+
+  # Starting point that cannot be evaluated is returned unchanged
+  failing <- function(par) NA_real_
+  expect_identical(refine_loglik_match(1, failing, 0, 10)$par, 1)
+})
+
+# No evaluable points --------------------------------------------------------
+
+test_that("a model with no finite log-likelihood is never called equivalent", {
+  pair <- make_different_pair()
+
+  # Negative data: both likelihoods are -Inf at every parameter value
+  set.seed(1)
+  y <- -rexp(30, rate = 2)
+
+  grid_warnings <- capture_warnings(
+    grid <- compare_surfaces(pair, y, n_points = 5, progress = FALSE)
+  )
+  expect_match(grid_warnings, "not finite at any sampled", all = TRUE)
+  expect_false(grid$equivalent)
+  expect_true(is.na(grid$max_discrepancy))
+  expect_output(print(grid), "NOT EQUIVALENT")
+
+  optim_warnings <- capture_warnings(
+    optim <- compare_surfaces(pair, y, n_points = 5, method = "optimization",
+                              progress = FALSE)
+  )
+  expect_match(optim_warnings, "not finite at any sampled", all = TRUE)
+  expect_false(optim$equivalent)
+  expect_true(is.na(optim$max_discrepancy))
+})
+
+# Class membership -----------------------------------------------------------
+
+test_that("membership covers every model when names are partly missing", {
+  models <- list(a = make_exp_spec(), make_gamma_spec(1), make_gamma_spec(2))
+
+  set.seed(123)
+  y <- rexp(50, rate = 2)
+  result <- equivalence_classes(models, y, n_points = 30, progress = FALSE)
+
+  expect_identical(result$model_names, c("a", "model_2", "model_3"))
+  expect_length(result$membership, 3)
+  expect_identical(names(result$membership), result$model_names)
+  expect_identical(unname(result$membership), c(1L, 1L, 2L))
+  expect_identical(nrow(as.data.frame(result)), 3L)
+})
+
+test_that("membership is assigned by position for duplicated names", {
+  models <- list(a = make_exp_spec(), a = make_gamma_spec(1),
+                 b = make_gamma_spec(2))
+
+  set.seed(123)
+  y <- rexp(50, rate = 2)
+  result <- equivalence_classes(models, y, n_points = 30, progress = FALSE)
+
+  expect_identical(unname(result$membership), c(1L, 1L, 2L))
+})
+
+# Profile likelihood ---------------------------------------------------------
+
+test_that("profile_ci skips grid points without a log-likelihood value", {
+  # Unbounded sd: the grid reaches negative values, where dnorm() is NaN
+  spec <- model_spec(
+    loglik_fn = function(y, s) sum(dnorm(y, 0, s, log = TRUE)),
+    par_names = "s"
+  )
+  bounded <- model_spec(
+    loglik_fn = function(y, s) sum(dnorm(y, 0, s, log = TRUE)),
+    par_names = "s",
+    par_bounds = list(s = c(1e-6, Inf))
+  )
+
+  set.seed(2)
+  y <- rnorm(50)
+
+  ci <- suppressWarnings(profile_ci(spec, y, par = c(s = 1), n_points = 200))
+  ci_bounded <- profile_ci(bounded, y, par = c(s = 1), n_points = 200)
+
+  expect_true(is.finite(ci$lower) && is.finite(ci$upper))
+  expect_equal(ci$lower, ci_bounded$lower, tolerance = 1e-2)
+  expect_equal(ci$upper, ci_bounded$upper, tolerance = 1e-2)
+})
+
+test_that("find_ci_bound handles missing values and short profiles", {
+  vals <- 1:5
+  ll <- c(NaN, -Inf, -1, 0, -4)
+
+  # Without a finite value outside, the first point inside is the bound
+  expect_identical(find_ci_bound(vals, ll, -2, "lower"), 3L)
+  expect_equal(find_ci_bound(vals, ll, -2, "upper"), 4.5)
+
+  expect_identical(find_ci_bound(1, 0, -2, "lower"), 1)
+  expect_identical(find_ci_bound(1, 0, -2, "upper"), 1)
+})
+
+test_that("profiling a parameter that sits on its bound returns an empty profile", {
+  spec <- model_spec_normal()
+
+  set.seed(1)
+  y <- rnorm(50, mean = 5, sd = 2)
+  par <- c(mu = 5, sigma = 1e-10)
+
+  profile <- profile_likelihood(spec, y, par, "sigma")
+  expect_s3_class(profile, "data.frame")
+  expect_identical(nrow(profile), 0L)
+  expect_named(profile, c("parameter", "value", "loglik"))
+
+  ci <- profile_ci(spec, y, par, which_par = "sigma")
+  expect_true(is.na(ci$lower) && is.na(ci$upper))
+})
+
+# Analytical Fisher information ----------------------------------------------
+
+test_that("binomial Fisher information scales with the number of trials", {
+  spec <- model_spec_binomial(size = 10)
+
+  set.seed(1)
+  y <- rbinom(200, size = 10, prob = 0.3)
+  par <- c(prob = 0.3)
+  expected <- 200 * 10 / (0.3 * 0.7)
+
+  expect_equal(unname(fisher_analytical(spec, y, par)$matrix[1, 1]), expected)
+  expect_equal(unname(symbolic_fisher(spec, y, par)$matrix[1, 1]), expected)
+
+  # A spec without recorded trials is treated as Bernoulli
+  bernoulli <- model_spec(
+    loglik_fn = function(y, prob) sum(dbinom(y, 1, prob, log = TRUE)),
+    par_names = "prob",
+    par_bounds = list(prob = c(1e-10, 1 - 1e-10)),
+    name = "Binomial"
+  )
+  yb <- rbinom(200, size = 1, prob = 0.3)
+  expect_equal(unname(fisher_analytical(bernoulli, yb, par)$matrix[1, 1]),
+               200 / (0.3 * 0.7))
+})
+
+test_that("symbolic_fisher uses the lognormal helper's parameter names", {
+  spec <- model_spec_lognormal()
+
+  set.seed(1)
+  y <- rlnorm(200, meanlog = 1, sdlog = 0.5)
+  info <- symbolic_fisher(spec, y, par = c(meanlog = 1, sdlog = 0.5))
+
+  expect_identical(info$type, "analytical")
+  expect_equal(unname(info$matrix), diag(c(200 / 0.25, 2 * 200 / 0.25)))
+})
+
+test_that("negative binomial is not treated as binomial", {
+  spec <- model_spec_negbinom()
+
+  set.seed(1)
+  y <- rnbinom(200, size = 3, prob = 0.4)
+  par <- c(size = 3, prob = 0.4)
+
+  expect_identical(detect_distribution(spec$name), "negbinomial")
+
+  info <- symbolic_fisher(spec, y, par)
+  expect_identical(dim(info$matrix), c(2L, 2L))
+  expect_error(symbolic_fisher(spec, y, par, method = "analytical"),
+               "No analytical formula")
+
+  expect_message(info2 <- fisher_analytical(spec, y, par), "Using numerical")
+  expect_identical(dim(info2$matrix), c(2L, 2L))
+})
+
+test_that("symbolic_fisher falls back when a closed form does not fit the spec", {
+  set.seed(1)
+
+  # One free parameter: the two-parameter normal formula does not apply
+  mean_only <- model_spec_normal("mean", known_sd = 2)
+  info <- symbolic_fisher(mean_only, rnorm(100), par = c(mu = 0))
+  expect_identical(dim(info$matrix), c(1L, 1L))
+  expect_equal(unname(info$matrix[1, 1]), 100 / 4, tolerance = 1e-4)
+
+  # Scale parameterization: the shape-rate formula does not apply
+  scale_spec <- model_spec_gamma("shape_scale")
+  info2 <- symbolic_fisher(scale_spec, rgamma(100, shape = 2, scale = 1),
+                           par = c(shape = 2, scale = 1))
+  expect_identical(dim(info2$matrix), c(2L, 2L))
+  expect_true(all(is.finite(info2$matrix)))
+})
