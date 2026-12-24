@@ -12,6 +12,7 @@
 * `profile_ci()` no longer fails when the profile grid contains points where the log-likelihood is `NaN`, and `profile_likelihood()` returns an empty data frame when the parameter sits on its bound.
 * `fisher_analytical()` and `symbolic_fisher()` use the number of trials of `model_spec_binomial()`; before, the binomial information assumed one trial.
 * `symbolic_fisher()` uses the closed form for `model_spec_lognormal()` and falls back to numerical computation when a closed form does not cover the spec's parameters (negative binomial, single-parameter normal, gamma with scale); these cases raised an error before.
+* `loglik()` and `model_spec()` name the parameter when its value or one of its bounds is `NA` or `NaN`.
 
 # degen 0.15.0
 

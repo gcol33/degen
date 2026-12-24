@@ -102,14 +102,14 @@ check_bounds <- function(bounds, par_names) {
         call. = FALSE
       )
     }
+    if (anyNA(b)) {
+      stop(sprintf("Bounds for `%s` must not be NA or NaN", nm), call. = FALSE)
+    }
     if (b[1] >= b[2]) {
       stop(
         sprintf("Lower bound must be less than upper bound for `%s`", nm),
         call. = FALSE
       )
-    }
-    if (any(is.nan(b))) {
-      stop(sprintf("Bounds for `%s` contain NaN", nm), call. = FALSE)
     }
   }
 
@@ -128,6 +128,9 @@ check_par_in_bounds <- function(par, bounds) {
 
   for (nm in names(par)) {
     if (nm %in% names(bounds)) {
+      if (is.na(par[nm])) {
+        stop(sprintf("Parameter `%s` must not be NA or NaN", nm), call. = FALSE)
+      }
       b <- bounds[[nm]]
       if (par[nm] < b[1] || par[nm] > b[2]) {
         stop(

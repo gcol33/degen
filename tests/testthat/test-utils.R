@@ -34,3 +34,19 @@ test_that("check_par_in_bounds validates parameter values",
   expect_error(check_par_in_bounds(c(a = 15), bounds), "outside bounds")
   expect_error(check_par_in_bounds(c(b = -2), bounds), "outside bounds")
 })
+
+test_that("missing parameter values and bounds are reported by name", {
+  spec <- model_spec_normal()
+  y <- c(-1, 0, 1)
+
+  for (bad in c(NA_real_, NaN)) {
+    expect_error(loglik(spec, y, c(mu = bad, sigma = 1)),
+                 "Parameter `mu` must not be NA or NaN")
+    expect_error(loglik(spec, y, list(mu = 0, sigma = bad)),
+                 "Parameter `sigma` must not be NA or NaN")
+    expect_error(check_bounds(list(a = c(bad, 1)), "a"),
+                 "Bounds for `a` must not be NA or NaN")
+    expect_error(check_bounds(list(a = c(0, bad)), "a"),
+                 "Bounds for `a` must not be NA or NaN")
+  }
+})
