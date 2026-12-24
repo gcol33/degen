@@ -21,7 +21,8 @@ equivalence_classes(
 
 - specs:
 
-  A named list of `model_spec` objects
+  A named list of `model_spec` objects. Unnamed elements are called
+  `model_<i>`, with `i` their position.
 
 - y:
 

@@ -19,7 +19,8 @@ compare_all_pairs(
 
 - models:
 
-  Named list of `model_spec` objects
+  Named list of `model_spec` objects. Unnamed elements are called
+  `model_<i>`, with `i` their position.
 
 - y:
 

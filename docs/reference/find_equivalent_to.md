@@ -25,7 +25,8 @@ find_equivalent_to(
 
 - candidates:
 
-  Named list of `model_spec` objects to test
+  Named list of `model_spec` objects to test. Unnamed elements are
+  called `candidate_<i>`, with `i` their position.
 
 - y:
 

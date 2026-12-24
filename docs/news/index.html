@@ -81,6 +81,17 @@
 <code><a href="../reference/fisher_analytical.html">fisher_analytical()</a></code> and <code><a href="../reference/symbolic_fisher.html">symbolic_fisher()</a></code> use the number of trials of <code><a href="../reference/model_spec_binomial.html">model_spec_binomial()</a></code>; before, the binomial information assumed one trial.</li>
 <li>
 <code><a href="../reference/symbolic_fisher.html">symbolic_fisher()</a></code> uses the closed form for <code><a href="../reference/model_spec_lognormal.html">model_spec_lognormal()</a></code> and falls back to numerical computation when a closed form does not cover the spec’s parameters (negative binomial, single-parameter normal, gamma with scale); these cases raised an error before.</li>
+<li>
+<code><a href="../reference/loglik.html">loglik()</a></code> and <code><a href="../reference/model_spec.html">model_spec()</a></code> name the parameter when its value or one of its bounds is <code>NA</code> or <code>NaN</code>.</li>
+<li>
+<code><a href="../reference/fit_model.html">fit_model()</a></code> raises an error that names the cause when the log-likelihood is not finite, for example for <code>NA</code> in <code>y</code> or data outside the model’s support. Before, it stopped inside <code><a href="https://rdrr.io/r/stats/optim.html" class="external-link">optim()</a></code> or returned a fit with a log-likelihood of <code>-1e10</code>. Missing values are still accepted when the log-likelihood function handles them.</li>
+<li>
+<code><a href="../reference/compare_all_pairs.html">compare_all_pairs()</a></code> and <code><a href="../reference/find_equivalent_to.html">find_equivalent_to()</a></code> name the unnamed elements of a partly named list (<code>model_&lt;i&gt;</code>, <code>candidate_&lt;i&gt;</code>), and <code><a href="../reference/find_equivalent_to.html">find_equivalent_to()</a></code> keeps every comparison when names are missing or duplicated.</li>
+<li>The <code>model_spec_*()</code> helpers for standard distributions include a simulator, so <code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code> works on them without <code><a href="../reference/add_simulator.html">add_simulator()</a></code>. <code><a href="../reference/model_spec.html">model_spec()</a></code> gains a <code>simulate_fn</code> argument.</li>
+<li>
+<code><a href="../reference/fisher_analytical.html">fisher_analytical()</a></code> falls back to numerical computation, as documented, when the closed form does not cover the spec’s parameters (single-parameter normal, gamma with scale or known shape); these cases raised an error before. It now shares its closed forms with <code><a href="../reference/symbolic_fisher.html">symbolic_fisher()</a></code>.</li>
+<li>
+<code><a href="../reference/symbolic_fisher.html">symbolic_fisher()</a></code> returns <code>n / (2 var^2)</code> for the variance of a normal model parameterized by <code>var</code>; before, it returned <code>2n / var</code>.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.15.0" id="degen-0150">degen 0.15.0<a class="anchor" aria-label="anchor" href="#degen-0150"></a></h2>

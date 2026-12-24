@@ -60,6 +60,14 @@ A list with:
 
   The data
 
+## Details
+
+`y` is passed to the log-likelihood function unchanged, so missing
+values are allowed only if that function handles them. An error is
+raised when the log-likelihood is not finite at the parameter values the
+search ends on, for example because `y` contains `NA` or lies outside
+the support of the model.
+
 ## Examples
 
 ``` r

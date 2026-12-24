@@ -318,19 +318,37 @@ good_spec <- model_spec(
 
 ### Adding simulation capability
 
-Attach a simulation function for bootstrap or power analysis:
+The `model_spec_*()` helpers for standard distributions can simulate
+data, for bootstrap or power analysis:
 
 ``` r
 
 spec <- model_spec_normal()
-spec <- add_simulator(spec, function(n, mu, sigma) rnorm(n, mu, sigma))
-
-# Now you can simulate data
 can_simulate(spec)
 #> [1] TRUE
 simulated_y <- simulate(spec, n = 100, par = c(mu = 5, sigma = 2))
 head(simulated_y)
 #> [1] 6.350489 7.306752 1.626991 3.194370 7.635267 7.200379
+```
+
+For your own model, attach a function that draws `n` observations given
+the parameters:
+
+``` r
+
+laplace_spec <- model_spec(
+  loglik_fn = function(y, location, scale) {
+    sum(-log(2 * scale) - abs(y - location) / scale)
+  },
+  par_names = c("location", "scale"),
+  par_bounds = list(scale = c(1e-6, Inf)),
+  name = "Laplace"
+)
+laplace_spec <- add_simulator(laplace_spec, function(n, location, scale) {
+  location + scale * (rexp(n) - rexp(n))
+})
+head(simulate(laplace_spec, n = 100, par = c(location = 0, scale = 1)))
+#> [1] -5.50590486 -1.34308156 -0.44028334  1.07970040 -1.37697870  0.09169053
 ```
 
 ### Extracting from fitted models

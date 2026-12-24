@@ -63,6 +63,39 @@
   and falls back to numerical computation when a closed form does not
   cover the spec’s parameters (negative binomial, single-parameter
   normal, gamma with scale); these cases raised an error before.
+- [`loglik()`](https://gcol33.github.io/degen/reference/loglik.md) and
+  [`model_spec()`](https://gcol33.github.io/degen/reference/model_spec.md)
+  name the parameter when its value or one of its bounds is `NA` or
+  `NaN`.
+- [`fit_model()`](https://gcol33.github.io/degen/reference/fit_model.md)
+  raises an error that names the cause when the log-likelihood is not
+  finite, for example for `NA` in `y` or data outside the model’s
+  support. Before, it stopped inside
+  [`optim()`](https://rdrr.io/r/stats/optim.html) or returned a fit with
+  a log-likelihood of `-1e10`. Missing values are still accepted when
+  the log-likelihood function handles them.
+- [`compare_all_pairs()`](https://gcol33.github.io/degen/reference/compare_all_pairs.md)
+  and
+  [`find_equivalent_to()`](https://gcol33.github.io/degen/reference/find_equivalent_to.md)
+  name the unnamed elements of a partly named list (`model_<i>`,
+  `candidate_<i>`), and
+  [`find_equivalent_to()`](https://gcol33.github.io/degen/reference/find_equivalent_to.md)
+  keeps every comparison when names are missing or duplicated.
+- The `model_spec_*()` helpers for standard distributions include a
+  simulator, so [`simulate()`](https://rdrr.io/r/stats/simulate.html)
+  works on them without
+  [`add_simulator()`](https://gcol33.github.io/degen/reference/add_simulator.md).
+  [`model_spec()`](https://gcol33.github.io/degen/reference/model_spec.md)
+  gains a `simulate_fn` argument.
+- [`fisher_analytical()`](https://gcol33.github.io/degen/reference/fisher_analytical.md)
+  falls back to numerical computation, as documented, when the closed
+  form does not cover the spec’s parameters (single-parameter normal,
+  gamma with scale or known shape); these cases raised an error before.
+  It now shares its closed forms with
+  [`symbolic_fisher()`](https://gcol33.github.io/degen/reference/symbolic_fisher.md).
+- [`symbolic_fisher()`](https://gcol33.github.io/degen/reference/symbolic_fisher.md)
+  returns `n / (2 var^2)` for the variance of a normal model
+  parameterized by `var`; before, it returned `2n / var`.
 
 ## degen 0.15.0
 

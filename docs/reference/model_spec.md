@@ -11,7 +11,8 @@ model_spec(
   par_names,
   par_bounds = NULL,
   name = NULL,
-  validate = TRUE
+  validate = TRUE,
+  simulate_fn = NULL
 )
 ```
 
@@ -43,6 +44,13 @@ model_spec(
   Logical; if `TRUE` (default), validate inputs on construction. Set to
   `FALSE` for performance in tight loops.
 
+- simulate_fn:
+
+  Optional data-generating function with signature `function(n, ...)`
+  where `...` are the model parameters, returning `n` observations. Used
+  by
+  [simulate()](https://gcol33.github.io/degen/reference/simulate.model_spec.md).
+
 ## Value
 
 An S3 object of class `model_spec` with components:
@@ -66,6 +74,10 @@ An S3 object of class `model_spec` with components:
 - name:
 
   Model name
+
+- simulate_fn:
+
+  The data-generating function, or `NULL`
 
 ## Examples
 

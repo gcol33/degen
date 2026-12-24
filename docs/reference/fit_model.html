@@ -111,6 +111,14 @@
 
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p><code>y</code> is passed to the log-likelihood function unchanged, so missing values
+are allowed only if that function handles them. An error is raised when the
+log-likelihood is not finite at the parameter values the search ends on,
+for example because <code>y</code> contains <code>NA</code> or lies outside the support of the
+model.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>

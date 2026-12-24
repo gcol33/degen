@@ -16,4 +16,11 @@ can_simulate(spec)
 
 ## Value
 
-Logical
+`TRUE` if `spec` is a `model_spec` with a simulation function, otherwise
+`FALSE`
+
+## Examples
+
+``` r
+can_simulate(model_spec_normal())
+```

@@ -70,7 +70,8 @@ foundational object for equivalence and identifiability analysis.</p>
 <span>  <span class="va">par_names</span>,</span>
 <span>  par_bounds <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  name <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  validate <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  validate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  simulate_fn <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -103,6 +104,12 @@ generated from the parameter names.</p></dd>
 <dd><p>Logical; if <code>TRUE</code> (default), validate inputs on construction.
 Set to <code>FALSE</code> for performance in tight loops.</p></dd>
 
+
+<dt id="arg-simulate-fn">simulate_fn<a class="anchor" aria-label="anchor" href="#arg-simulate-fn"></a></dt>
+<dd><p>Optional data-generating function with signature
+<code>function(n, ...)</code> where <code>...</code> are the model parameters, returning <code>n</code>
+observations. Used by <a href="simulate.model_spec.html">simulate()</a>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -120,6 +127,9 @@ Set to <code>FALSE</code> for performance in tight loops.</p></dd>
 
 <dt>name</dt>
 <dd><p>Model name</p></dd>
+
+<dt>simulate_fn</dt>
+<dd><p>The data-generating function, or <code>NULL</code></p></dd>
 
 
 </dl></div>

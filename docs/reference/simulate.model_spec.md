@@ -1,7 +1,8 @@
 # Simulate data from a model specification
 
-Generate random data from a model_spec that has a simulation function
-attached via
+Generate random data from a model_spec that has a simulation function:
+any spec from the `model_spec_*()` helpers for standard distributions,
+or a spec given one through `model_spec(simulate_fn = )` or
 [`add_simulator()`](https://gcol33.github.io/degen/reference/add_simulator.md).
 
 ## Usage
@@ -45,7 +46,6 @@ If `nsim = 1`, a numeric vector. If `nsim > 1`, a list of vectors.
 
 ``` r
 spec <- model_spec_normal()
-spec <- add_simulator(spec, function(n, mu, sigma) rnorm(n, mu, sigma))
 y <- simulate(spec, n = 100, par = c(mu = 5, sigma = 2))
 hist(y)
 ```
