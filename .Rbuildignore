@@ -25,3 +25,4 @@
 ^sidecars$
 ^\.run.*$
 ^CITATION\.cff$
+^dev_notes$
