@@ -292,7 +292,7 @@ bootstrap_equivalence <- function(pair,
 
   # Compute summary statistics
   prop_equiv <- mean(boot_equiv)
-  ci_discrep <- stats::quantile(boot_discrep, probs = c(0.025, 0.975))
+  ci_discrep <- stats::quantile(boot_discrep, probs = c(0.025, 0.975), na.rm = TRUE)
 
   structure(
     list(

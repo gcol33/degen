@@ -110,7 +110,7 @@ compare_surfaces_grid <- function(pair, y, n_points, tol, verbose, progress, cl 
 
   # Combine results
   max_discrepancy <- max(ab_result$max_discrepancy, ba_result$max_discrepancy)
-  equivalent <- max_discrepancy < tol
+  equivalent <- isTRUE(max_discrepancy < tol)
 
   # Build evidence data frame (keep separate since columns differ)
   evidence_ab <- ab_result$evidence
@@ -200,9 +200,30 @@ compare_direction <- function(source_spec, target_spec, y, n_points, tol, verbos
   evidence$source_ll <- source_lls
   evidence$discrepancy <- discrepancies
 
+  # A direction with no evaluable source point carries no evidence
+  if (all(is.na(discrepancies))) {
+    warn_no_valid_points(source_spec)
+    max_discrepancy <- NA_real_
+  } else {
+    max_discrepancy <- max(discrepancies, na.rm = TRUE)
+  }
+
   list(
-    max_discrepancy = max(discrepancies, na.rm = TRUE),
+    max_discrepancy = max_discrepancy,
     evidence = evidence
+  )
+}
+
+#' Warn that a model's log-likelihood was finite at no sampled point
+#' @noRd
+warn_no_valid_points <- function(spec) {
+  warning(
+    sprintf(
+      paste0("Log-likelihood of model '%s' is not finite at any sampled ",
+             "parameter point; equivalence cannot be assessed"),
+      spec$name
+    ),
+    call. = FALSE
   )
 }
 
@@ -262,10 +283,72 @@ find_equivalent_par <- function(target_spec, y, target_ll, target_bounds) {
     if (best_result$value < 1e-12) break
   }
 
-  list(
-    par = best_result$par,
-    discrepancy = sqrt(best_result$value)  # Convert back to abs difference
-  )
+  # The optimizers stop at a parameter tolerance near sqrt(machine epsilon),
+  # which leaves a log-likelihood gap of (slope x parameter tolerance).
+  # Newton steps on the residual close that gap when a match exists.
+  residual <- function(par) {
+    names(par) <- par_names
+    tryCatch(
+      loglik(target_spec, y, par) - target_ll,
+      error = function(e) NA_real_
+    )
+  }
+  refined <- refine_loglik_match(best_result$par, residual, lower, upper)
+
+  if (is.finite(refined$residual)) {
+    list(par = refined$par, discrepancy = abs(refined$residual))
+  } else {
+    list(
+      par = best_result$par,
+      discrepancy = sqrt(best_result$value)  # Convert back to abs difference
+    )
+  }
+}
+
+#' Refine a likelihood match with Newton steps on the residual
+#'
+#' Starting from `par`, repeatedly steps along the gradient of the residual
+#' to its linearized root, keeping a step only if it shrinks the residual.
+#'
+#' @param par Numeric vector of starting parameter values
+#' @param residual_fn Function returning the log-likelihood residual at `par`
+#' @param lower,upper Numeric vectors of bounds
+#' @param max_iter Maximum number of Newton steps
+#'
+#' @return List with refined `par` and its `residual`
+#' @noRd
+refine_loglik_match <- function(par, residual_fn, lower, upper, max_iter = 20) {
+  resid <- residual_fn(par)
+  if (!is.finite(resid)) {
+    return(list(par = par, residual = resid))
+  }
+
+  for (iter in seq_len(max_iter)) {
+    if (resid == 0) break
+
+    # One-sided differences pointing into the feasible region
+    step <- 1e-7 * pmax(abs(par), 1)
+    backward <- par + step > upper
+    step[backward] <- -step[backward]
+
+    grad <- vapply(seq_along(par), function(j) {
+      shifted <- par
+      shifted[j] <- par[j] + step[j]
+      (residual_fn(shifted) - resid) / step[j]
+    }, numeric(1))
+
+    grad_sq <- sum(grad^2)
+    if (!is.finite(grad_sq) || grad_sq == 0) break
+
+    candidate <- pmin(pmax(par - resid * grad / grad_sq, lower), upper)
+    candidate_resid <- residual_fn(candidate)
+    if (!is.finite(candidate_resid) || abs(candidate_resid) >= abs(resid)) break
+
+    par <- candidate
+    resid <- candidate_resid
+  }
+
+  list(par = par, residual = resid)
 }
 
 #' Optimization-based surface comparison
@@ -287,7 +370,7 @@ compare_surfaces_optim <- function(pair, y, n_points, tol, verbose, progress, cl
 
   # Combine results
   max_discrepancy <- max(ab_result$max_discrepancy, ba_result$max_discrepancy)
-  equivalent <- max_discrepancy < tol
+  equivalent <- isTRUE(max_discrepancy < tol)
 
   # Build evidence
   evidence_ab <- ab_result$evidence
@@ -318,6 +401,25 @@ find_max_discrepancy <- function(source_spec, target_spec, y, n_starts, tol, ver
 
   # Generate starting points using LHS
   start_samples <- sample_par_space(source_bounds, n_starts, method = "lhs")
+
+  # A source model that cannot be evaluated anywhere carries no evidence
+  start_lls <- vapply(seq_len(n_starts), function(i) {
+    start <- start_samples[i, , drop = TRUE]
+    names(start) <- colnames(start_samples)
+    tryCatch(loglik(source_spec, y, start), error = function(e) NA_real_)
+  }, numeric(1))
+
+  if (!any(is.finite(start_lls))) {
+    warn_no_valid_points(source_spec)
+    evidence <- as.data.frame(start_samples)
+    evidence$discrepancy <- rep(NA_real_, n_starts)
+    return(list(
+      max_discrepancy = NA_real_,
+      worst_par = NULL,
+      evidence = evidence,
+      n_tested = n_starts
+    ))
+  }
 
   # Objective: for a given source_par, find minimum discrepancy to target
   # We want to MAXIMIZE this (find worst-case point)
