@@ -34,6 +34,10 @@
   log-likelihood value as zero.
 - [`compare_surfaces()`](https://gcol33.github.io/degen/reference/compare_surfaces.md)
   checks that `n_points` is a positive whole number.
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for a
+  `surface_comparison` draws exact matches (discrepancy zero) at `1e-16`
+  on its logarithmic axis and no longer fails when every discrepancy is
+  zero or missing.
 - [`compare_surfaces()`](https://gcol33.github.io/degen/reference/compare_surfaces.md)
   no longer reports equivalence when a model’s log-likelihood is not
   finite at any sampled point (for example data outside the model’s
