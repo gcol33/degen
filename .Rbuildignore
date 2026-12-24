@@ -26,3 +26,4 @@
 ^\.run.*$
 ^CITATION\.cff$
 ^dev_notes$
+^\.gitattributes$
