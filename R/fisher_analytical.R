@@ -54,10 +54,6 @@ fisher_analytical <- function(spec, y, par, distribution = NULL) {
     return(fisher_information(spec, y, par, type = "observed"))
   }
 
-  # Build fisher_info object
-  rownames(info_matrix) <- spec$par_names
-  colnames(info_matrix) <- spec$par_names
-
   eig <- eigen(info_matrix, symmetric = TRUE)
 
   eig_abs <- abs(eig$values)

@@ -36,7 +36,12 @@ Analytical formulas are available for:
 \item Log-normal (mu, sigma): Similar to normal on log scale
 }
 
-The function attempts to detect the distribution from the model name.
+The function detects the distribution from the model name. A closed form is
+used when the parameters carry the names listed above, in any order. The
+normal model may also be given by its variance (\code{var}), and these
+alternative names are accepted: \code{mean} and \code{sd} (normal), \code{meanlog} and
+\code{sdlog} (log-normal), \code{lambda} (exponential), \code{rate} (Poisson), \code{p}
+(binomial), \code{alpha} and \code{beta} (beta).
 }
 \examples{
 spec <- model_spec_normal()

@@ -365,3 +365,90 @@ test_that("normal closed form handles the variance parameterization", {
     expect_equal(unname(info$matrix), diag(c(100 / 4, 100 / (2 * 4^2))))
   }
 })
+
+test_that("closed forms follow the parameter names, not their order", {
+  # Same model with its parameters listed in reverse
+  reversed <- function(spec) {
+    model_spec(
+      loglik_fn = spec$loglik_fn,
+      par_names = rev(spec$par_names),
+      par_bounds = spec$par_bounds[rev(spec$par_names)],
+      name = spec$name
+    )
+  }
+
+  set.seed(1)
+  cases <- list(
+    list(model_spec_normal(), rnorm(50, 5, 2), c(mu = 5, sigma = 2)),
+    list(model_spec_gamma(), rgamma(50, 2), c(shape = 2, rate = 3)),
+    list(model_spec_beta(), rbeta(50, 2, 3), c(shape1 = 2, shape2 = 3)),
+    list(model_spec_lognormal(), rlnorm(50), c(meanlog = 0, sdlog = 0.5))
+  )
+  for (case in cases) {
+    for (fisher in list(fisher_analytical, symbolic_fisher)) {
+      info <- fisher(case[[1]], case[[2]], case[[3]])$matrix
+      swapped <- fisher(reversed(case[[1]]), case[[2]], case[[3]])
+      expect_identical(swapped$type, "analytical")
+      expect_identical(rownames(swapped$matrix), rev(rownames(info)))
+      expect_equal(swapped$matrix[rownames(info), colnames(info)], info)
+    }
+  }
+})
+
+test_that("closed forms agree with the expected information by quadrature", {
+  # E[score score'] with central-difference scores of the log density
+  expected_info <- function(spec, par, support) {
+    score <- function(y, j) {
+      h <- 1e-5
+      up <- down <- par
+      up[j] <- par[j] + h
+      down[j] <- par[j] - h
+      (loglik(spec, y, up) - loglik(spec, y, down)) / (2 * h)
+    }
+    entry <- function(j, k) {
+      integrand <- function(ys) {
+        vapply(ys, function(y) {
+          score(y, j) * score(y, k) * exp(loglik(spec, y, par))
+        }, numeric(1))
+      }
+      stats::integrate(integrand, support[1], support[2],
+                       rel.tol = 1e-8)$value
+    }
+    outer(seq_along(par), seq_along(par), Vectorize(entry))
+  }
+
+  cases <- list(
+    list(model_spec_normal(), c(mu = 1, sigma = 2), c(-25, 27)),
+    list(model_spec_gamma(), c(shape = 3, rate = 2), c(0, 40)),
+    list(model_spec_beta(), c(shape1 = 3, shape2 = 4), c(0, 1)),
+    list(model_spec_exponential(), c(rate = 2), c(0, 30))
+  )
+  for (case in cases) {
+    info <- symbolic_fisher(case[[1]], 0.5, case[[2]], method = "analytical")
+    expect_equal(unname(info$matrix),
+                 expected_info(case[[1]], case[[2]], case[[3]]),
+                 tolerance = 1e-5)
+  }
+})
+
+test_that("closed forms need parameter names that identify the formula", {
+  roles <- list(mu = c("mu", "mean"), sigma = c("sigma", "sd"))
+  expect_identical(match_par_roles(roles, c("sd", "mean")),
+                   c(mu = "mean", sigma = "sd"))
+  expect_null(match_par_roles(roles, c("sigma", "sd")))
+  expect_null(match_par_roles(roles, "mu"))
+  expect_null(match_par_roles(roles, c("mu", "tau")))
+
+  precision <- model_spec(
+    loglik_fn = function(y, mu, tau) {
+      sum(dnorm(y, mu, 1 / sqrt(tau), log = TRUE))
+    },
+    par_names = c("mu", "tau"),
+    par_bounds = list(tau = c(1e-6, Inf)),
+    name = "Normal"
+  )
+  set.seed(1)
+  y <- rnorm(50)
+  expect_equal(symbolic_fisher(precision, y, c(mu = 0, tau = 1))$matrix,
+               fisher_information(precision, y, c(mu = 0, tau = 1))$matrix)
+})

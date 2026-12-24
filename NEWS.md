@@ -18,6 +18,7 @@
 * The `model_spec_*()` helpers for standard distributions include a simulator, so `simulate()` works on them without `add_simulator()`. `model_spec()` gains a `simulate_fn` argument.
 * `fisher_analytical()` falls back to numerical computation, as documented, when the closed form does not cover the spec's parameters (single-parameter normal, gamma with scale or known shape); these cases raised an error before. It now shares its closed forms with `symbolic_fisher()`.
 * `symbolic_fisher()` returns `n / (2 var^2)` for the variance of a normal model parameterized by `var`; before, it returned `2n / var`.
+* `fisher_analytical()` and `symbolic_fisher()` assign the closed-form entries by parameter name, so a spec that lists its parameters in another order, such as `c("sigma", "mu")` or `c("rate", "shape")`, gets each entry under the right label. A closed form is used only when every parameter has a name the formula knows (see `?symbolic_fisher`); other specs are computed numerically.
 
 # degen 0.15.0
 

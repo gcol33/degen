@@ -26,7 +26,12 @@
 #' - Beta (shape1, shape2): Closed-form involving trigamma
 #' - Log-normal (mu, sigma): Similar to normal on log scale
 #'
-#' The function attempts to detect the distribution from the model name.
+#' The function detects the distribution from the model name. A closed form is
+#' used when the parameters carry the names listed above, in any order. The
+#' normal model may also be given by its variance (`var`), and these
+#' alternative names are accepted: `mean` and `sd` (normal), `meanlog` and
+#' `sdlog` (log-normal), `lambda` (exponential), `rate` (Poisson), `p`
+#' (binomial), `alpha` and `beta` (beta).
 #'
 #' @export
 #'
@@ -65,10 +70,6 @@ symbolic_fisher <- function(spec,
     # Fallback to numerical
     return(fisher_information(spec, y, par))
   }
-
-  # Build fisher_info object
-  rownames(info_mat) <- spec$par_names
-  colnames(info_mat) <- spec$par_names
 
   eigendecomp <- eigen(info_mat, symmetric = TRUE)
 
@@ -130,90 +131,118 @@ detect_distribution <- function(name) {
 #' Closed-form Fisher information of a model specification
 #'
 #' A closed form applies only when it covers exactly the spec's parameters
-#' under the names the formula expects.
+#' under the names the formula expects. The order of the parameters is free.
 #'
 #' @param spec A model_spec object
 #' @param par Named numeric vector of parameter values
 #' @param n Number of observations
 #' @param dist Distribution name as returned by `detect_distribution()`
 #'
-#' @return Information matrix, or NULL if no closed form applies
+#' @return Information matrix with rows and columns named and ordered as
+#'   `spec$par_names`, or NULL if no closed form applies
 #' @noRd
 closed_form_fisher <- function(spec, par, n, dist) {
   par <- unlist(par)[spec$par_names]
-  info <- compute_analytical_fisher(dist, par, n, size = binomial_trials(spec))
 
-  applies <- !is.null(info) && all(dim(info) == spec$n_par) &&
-    all(is.finite(info))
-  if (applies) info else NULL
+  for (form in fisher_closed_forms[[dist]]) {
+    par_for_role <- match_par_roles(form$roles, spec$par_names)
+    if (is.null(par_for_role)) next
+
+    values <- stats::setNames(as.list(par[par_for_role]), names(par_for_role))
+    unit_info <- form$unit_info(values, size = binomial_trials(spec))
+    if (!all(is.finite(unit_info))) return(NULL)
+
+    # unit_info has one row and column per role, in the order of `roles`
+    dimnames(unit_info) <- list(par_for_role, par_for_role)
+    return(n * unit_info[spec$par_names, spec$par_names, drop = FALSE])
+  }
+
+  NULL
 }
 
-#' Compute analytical Fisher information for known distributions
+#' Assign a spec's parameters to the roles of a closed form
+#'
+#' @param roles Named list; for each role the parameter names it accepts
+#' @param par_names Character vector of the spec's parameter names
+#'
+#' @return Character vector of parameter names, named by role, or NULL unless
+#'   roles and parameters correspond one to one
 #' @noRd
-compute_analytical_fisher <- function(dist, par, n, size = 1) {
-  switch(dist,
-    normal = {
-      if (is.na(par["sigma"])) {
-        # Variance parameterization: I(var) = n / (2 var^2)
-        var <- par["var"]
-        matrix(c(n / var, 0, 0, n / (2 * var^2)), nrow = 2)
-      } else {
-        sigma <- par["sigma"]
-        matrix(c(n / sigma^2, 0, 0, 2 * n / sigma^2), nrow = 2)
-      }
-    },
-    exponential = {
-      rate <- par["rate"]
-      if (is.na(rate)) rate <- par["lambda"]
-      matrix(n / rate^2, nrow = 1)
-    },
-    poisson = {
-      lambda <- par["lambda"]
-      if (is.na(lambda)) lambda <- par["rate"]
-      matrix(n / lambda, nrow = 1)
-    },
-    gamma = {
-      shape <- par["shape"]
-      rate <- par["rate"]
-      # Fisher info for gamma(shape, rate)
-      # I_11 = n * trigamma(shape)
-      # I_22 = n * shape / rate^2
-      # I_12 = -n / rate
-      I_11 <- n * trigamma(shape)
-      I_22 <- n * shape / rate^2
-      I_12 <- -n / rate
-      matrix(c(I_11, I_12, I_12, I_22), nrow = 2)
-    },
-    binomial = {
-      prob <- par["prob"]
-      if (is.na(prob)) prob <- par["p"]
-      matrix(n * size / (prob * (1 - prob)), nrow = 1)
-    },
-    beta = {
-      a <- par["shape1"]
-      b <- par["shape2"]
-      if (is.na(a)) a <- par["alpha"]
-      if (is.na(b)) b <- par["beta"]
-      # Fisher info for beta(a, b)
-      tri_sum <- trigamma(a + b)
-      I_11 <- n * (trigamma(a) - tri_sum)
-      I_22 <- n * (trigamma(b) - tri_sum)
-      I_12 <- -n * tri_sum
-      matrix(c(I_11, I_12, I_12, I_22), nrow = 2)
-    },
-    lognormal = {
-      sigma <- par["sdlog"]
-      if (is.na(sigma)) sigma <- par["sigma"]
-      # Same as normal on the log scale
-      matrix(c(n / sigma^2, 0, 0, 2 * n / sigma^2), nrow = 2)
-    },
-    weibull = {
-      # Weibull Fisher info is complex; return NULL to trigger fallback
-      NULL
-    },
-    NULL
-  )
+match_par_roles <- function(roles, par_names) {
+  if (length(roles) != length(par_names)) return(NULL)
+
+  matched <- lapply(roles, intersect, par_names)
+  if (any(lengths(matched) != 1)) return(NULL)
+
+  unlist(matched)
 }
+
+#' Fisher information per observation of location and scale on a normal scale
+#' @noRd
+unit_info_location_scale <- function(p, ...) {
+  diag(c(1, 2) / p$sigma^2)
+}
+
+#' Closed forms for the Fisher information of one observation
+#'
+#' For each distribution, a list of parameterizations. `roles` gives the
+#' parameter names accepted for each parameter of the formula, and
+#' `unit_info` returns the matrix with rows and columns in the order of
+#' `roles`. `size` is the number of trials of a binomial observation.
+#' @noRd
+fisher_closed_forms <- list(
+  normal = list(
+    list(
+      roles = list(mu = c("mu", "mean"), sigma = c("sigma", "sd")),
+      unit_info = unit_info_location_scale
+    ),
+    list(
+      roles = list(mu = c("mu", "mean"), var = "var"),
+      unit_info = function(p, ...) diag(c(1 / p$var, 1 / (2 * p$var^2)))
+    )
+  ),
+  lognormal = list(
+    list(
+      roles = list(mu = c("meanlog", "mu"), sigma = c("sdlog", "sigma")),
+      unit_info = unit_info_location_scale
+    )
+  ),
+  exponential = list(
+    list(
+      roles = list(rate = c("rate", "lambda")),
+      unit_info = function(p, ...) matrix(1 / p$rate^2)
+    )
+  ),
+  poisson = list(
+    list(
+      roles = list(lambda = c("lambda", "rate")),
+      unit_info = function(p, ...) matrix(1 / p$lambda)
+    )
+  ),
+  gamma = list(
+    list(
+      roles = list(shape = "shape", rate = "rate"),
+      unit_info = function(p, ...) {
+        matrix(c(trigamma(p$shape), -1 / p$rate,
+                 -1 / p$rate, p$shape / p$rate^2), nrow = 2)
+      }
+    )
+  ),
+  binomial = list(
+    list(
+      roles = list(prob = c("prob", "p")),
+      unit_info = function(p, size) matrix(size / (p$prob * (1 - p$prob)))
+    )
+  ),
+  beta = list(
+    list(
+      roles = list(shape1 = c("shape1", "alpha"), shape2 = c("shape2", "beta")),
+      unit_info = function(p, ...) {
+        diag(trigamma(c(p$shape1, p$shape2))) - trigamma(p$shape1 + p$shape2)
+      }
+    )
+  )
+)
 
 
 #' Detect linear reparameterization
