@@ -10,8 +10,12 @@ can_simulate(spec)
 \item{spec}{A \code{model_spec} object}
 }
 \value{
-Logical
+\code{TRUE} if \code{spec} is a \code{model_spec} with a simulation function,
+otherwise \code{FALSE}
 }
 \description{
 Check if model_spec can simulate
+}
+\examples{
+can_simulate(model_spec_normal())
 }

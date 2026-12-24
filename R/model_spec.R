@@ -14,6 +14,9 @@
 #'   generated from the parameter names.
 #' @param validate Logical; if `TRUE` (default), validate inputs on construction.
 #'   Set to `FALSE` for performance in tight loops.
+#' @param simulate_fn Optional data-generating function with signature
+#'   `function(n, ...)` where `...` are the model parameters, returning `n`
+#'   observations. Used by [simulate()][simulate.model_spec].
 #'
 #' @return An S3 object of class `model_spec` with components:
 #' \describe{
@@ -22,6 +25,7 @@
 #'   \item{par_bounds}{Named list of bounds for each parameter}
 #'   \item{n_par}{Number of parameters}
 #'   \item{name}{Model name}
+#'   \item{simulate_fn}{The data-generating function, or `NULL`}
 #' }
 #'
 #' @export
@@ -47,7 +51,8 @@ model_spec <- function(loglik_fn,
                        par_names,
                        par_bounds = NULL,
                        name = NULL,
-                       validate = TRUE) {
+                       validate = TRUE,
+                       simulate_fn = NULL) {
   if (validate) {
     # Validate loglik_fn
     check_function(loglik_fn, "loglik_fn", required_args = "y")
@@ -93,6 +98,10 @@ model_spec <- function(loglik_fn,
     if (!is.null(name) && (!is.character(name) || length(name) != 1)) {
       stop("`name` must be a single character string or NULL", call. = FALSE)
     }
+
+    if (!is.null(simulate_fn)) {
+      check_function(simulate_fn, "simulate_fn")
+    }
   }
 
   # Fill in default bounds
@@ -117,7 +126,8 @@ structure(
       par_names = par_names,
       par_bounds = all_bounds,
       n_par = length(par_names),
-      name = name
+      name = name,
+      simulate_fn = simulate_fn
     ),
     class = "model_spec"
   )

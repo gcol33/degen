@@ -284,3 +284,65 @@ test_that("validate = FALSE skips validation", {
     )
   )
 })
+
+test_that("model_spec helpers simulate from the distribution of their log-likelihood", {
+  cases <- list(
+    list(model_spec_normal(), c(mu = 5, sigma = 2), \(p) pnorm(p, 5, 2)),
+    list(model_spec_normal("mean", known_sd = 2), c(mu = 5),
+         \(p) pnorm(p, 5, 2)),
+    list(model_spec_normal("sd", known_mean = 5), c(sigma = 2),
+         \(p) pnorm(p, 5, 2)),
+    list(model_spec_exponential(), c(rate = 2), \(p) pexp(p, 2)),
+    list(model_spec_gamma(), c(shape = 3, rate = 2), \(p) pgamma(p, 3, 2)),
+    list(model_spec_gamma("shape_scale"), c(shape = 3, scale = 2),
+         \(p) pgamma(p, 3, scale = 2)),
+    list(model_spec_gamma("rate", known_shape = 3), c(rate = 2),
+         \(p) pgamma(p, 3, 2)),
+    list(model_spec_gamma("scale", known_shape = 3), c(scale = 2),
+         \(p) pgamma(p, 3, scale = 2)),
+    list(model_spec_poisson(), c(lambda = 4), \(p) ppois(p, 4)),
+    list(model_spec_binomial(size = 10), c(prob = 0.3),
+         \(p) pbinom(p, 10, 0.3)),
+    list(model_spec_beta(), c(shape1 = 2, shape2 = 5), \(p) pbeta(p, 2, 5)),
+    list(model_spec_lognormal(), c(meanlog = 1, sdlog = 0.5),
+         \(p) plnorm(p, 1, 0.5)),
+    list(model_spec_weibull(), c(shape = 2, scale = 3),
+         \(p) pweibull(p, 2, 3)),
+    list(model_spec_negbinom(), c(size = 5, prob = 0.3),
+         \(p) pnbinom(p, 5, 0.3)),
+    list(model_spec_negbinom("size_mu"), c(size = 5, mu = 4),
+         \(p) pnbinom(p, 5, mu = 4)),
+    list(model_spec_uniform(), c(min = 2, max = 8), \(p) punif(p, 2, 8))
+  )
+
+  n <- 5000
+  for (case in cases) {
+    spec <- case[[1]]
+    expect_true(can_simulate(spec), info = spec$name)
+    y <- simulate(spec, n = n, par = case[[2]], seed = 1)
+    expect_length(y, n)
+    expect_true(is.finite(loglik(spec, y, case[[2]])), info = spec$name)
+
+    # Largest distance between the empirical and the theoretical distribution
+    # function; 1.95 / sqrt(n) is the asymptotic 0.1 % Kolmogorov-Smirnov limit
+    at <- sort(unique(y))
+    expect_lt(max(abs(ecdf(y)(at) - case[[3]](at))), 1.95 / sqrt(n))
+  }
+})
+
+test_that("model_spec accepts a simulator and has none by default", {
+  loglik_fn <- function(y, rate) sum(dexp(y, rate, log = TRUE))
+
+  spec <- model_spec(loglik_fn, "rate")
+  expect_false(can_simulate(spec))
+  expect_error(simulate(spec, n = 5, par = c(rate = 1)), "add_simulator")
+
+  spec <- model_spec(loglik_fn, "rate",
+                     simulate_fn = function(n, rate) rexp(n, rate))
+  expect_true(can_simulate(spec))
+  expect_length(simulate(spec, n = 5, par = c(rate = 1)), 5)
+
+  expect_error(model_spec(loglik_fn, "rate", simulate_fn = 1),
+               "`simulate_fn` must be a function")
+  expect_error(add_simulator(spec, 1), "`simulate_fn` must be a function")
+})

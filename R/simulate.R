@@ -2,8 +2,10 @@
 
 #' Add simulation function to model_spec
 #'
-#' Attach a data-generating function to an existing model_spec. This enables
-#' the `simulate()` method for parametric bootstrap and power analysis.
+#' Attach a data-generating function to an existing model_spec, replacing the
+#' one it has. This enables the `simulate()` method for parametric bootstrap and
+#' power analysis. The `model_spec_*()` helpers for standard distributions come
+#' with a simulator, and `model_spec()` accepts one as `simulate_fn`.
 #'
 #' @param spec A `model_spec` object
 #' @param simulate_fn A function with signature `function(n, ...)` where `...`
@@ -13,24 +15,27 @@
 #' @export
 #'
 #' @examples
-#' spec <- model_spec_normal()
-#' spec <- add_simulator(spec, function(n, mu, sigma) rnorm(n, mu, sigma))
-#' simulate(spec, n = 10, par = c(mu = 5, sigma = 2))
+#' spec <- model_spec(
+#'   loglik_fn = function(y, rate) sum(dexp(y, rate, log = TRUE)),
+#'   par_names = "rate",
+#'   par_bounds = list(rate = c(1e-6, Inf))
+#' )
+#' spec <- add_simulator(spec, function(n, rate) rexp(n, rate))
+#' simulate(spec, n = 10, par = c(rate = 2))
 add_simulator <- function(spec, simulate_fn) {
   if (!is_model_spec(spec)) {
     stop("`spec` must be a model_spec object", call. = FALSE)
   }
-  if (!is.function(simulate_fn)) {
-    stop("`simulate_fn` must be a function", call. = FALSE)
-  }
+  check_function(simulate_fn, "simulate_fn")
   spec$simulate_fn <- simulate_fn
   spec
 }
 
 #' Simulate data from a model specification
 #'
-#' Generate random data from a model_spec that has a simulation function
-#' attached via `add_simulator()`.
+#' Generate random data from a model_spec that has a simulation function: any
+#' spec from the `model_spec_*()` helpers for standard distributions, or a spec
+#' given one through `model_spec(simulate_fn = )` or `add_simulator()`.
 #'
 #' @param object A `model_spec` object with simulation capability
 #' @param nsim Number of simulations (datasets) to generate
@@ -45,7 +50,6 @@ add_simulator <- function(spec, simulate_fn) {
 #'
 #' @examples
 #' spec <- model_spec_normal()
-#' spec <- add_simulator(spec, function(n, mu, sigma) rnorm(n, mu, sigma))
 #' y <- simulate(spec, n = 100, par = c(mu = 5, sigma = 2))
 #' hist(y)
 simulate.model_spec <- function(object, nsim = 1, seed = NULL, n, par, ...) {
@@ -76,19 +80,12 @@ simulate.model_spec <- function(object, nsim = 1, seed = NULL, n, par, ...) {
 #'
 #' @param spec A `model_spec` object
 #'
-#' @return Logical
+#' @return `TRUE` if `spec` is a `model_spec` with a simulation function,
+#'   otherwise `FALSE`
 #' @export
+#'
+#' @examples
+#' can_simulate(model_spec_normal())
 can_simulate <- function(spec) {
   is_model_spec(spec) && !is.null(spec$simulate_fn)
 }
-
-
-# Pre-built simulators for helper functions
-# These are automatically added when using model_spec_* helpers
-
-#' @noRd
-add_default_simulators <- function() {
-  # This function documents the simulation functions used by helpers
-}
-
-# Update model_spec helpers to include simulators

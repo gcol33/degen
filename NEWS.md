@@ -15,6 +15,7 @@
 * `loglik()` and `model_spec()` name the parameter when its value or one of its bounds is `NA` or `NaN`.
 * `fit_model()` raises an error that names the cause when the log-likelihood is not finite, for example for `NA` in `y` or data outside the model's support. Before, it stopped inside `optim()` or returned a fit with a log-likelihood of `-1e10`. Missing values are still accepted when the log-likelihood function handles them.
 * `compare_all_pairs()` and `find_equivalent_to()` name the unnamed elements of a partly named list (`model_<i>`, `candidate_<i>`), and `find_equivalent_to()` keeps every comparison when names are missing or duplicated.
+* The `model_spec_*()` helpers for standard distributions include a simulator, so `simulate()` works on them without `add_simulator()`. `model_spec()` gains a `simulate_fn` argument.
 
 # degen 0.15.0
 

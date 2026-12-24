@@ -23,12 +23,12 @@
 If \code{nsim = 1}, a numeric vector. If \code{nsim > 1}, a list of vectors.
 }
 \description{
-Generate random data from a model_spec that has a simulation function
-attached via \code{add_simulator()}.
+Generate random data from a model_spec that has a simulation function: any
+spec from the \verb{model_spec_*()} helpers for standard distributions, or a spec
+given one through \code{model_spec(simulate_fn = )} or \code{add_simulator()}.
 }
 \examples{
 spec <- model_spec_normal()
-spec <- add_simulator(spec, function(n, mu, sigma) rnorm(n, mu, sigma))
 y <- simulate(spec, n = 100, par = c(mu = 5, sigma = 2))
 hist(y)
 }

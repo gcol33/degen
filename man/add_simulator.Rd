@@ -16,11 +16,17 @@ are the model parameters. Should return a numeric vector of length \code{n}.}
 A modified \code{model_spec} with simulation capability
 }
 \description{
-Attach a data-generating function to an existing model_spec. This enables
-the \code{simulate()} method for parametric bootstrap and power analysis.
+Attach a data-generating function to an existing model_spec, replacing the
+one it has. This enables the \code{simulate()} method for parametric bootstrap and
+power analysis. The \verb{model_spec_*()} helpers for standard distributions come
+with a simulator, and \code{model_spec()} accepts one as \code{simulate_fn}.
 }
 \examples{
-spec <- model_spec_normal()
-spec <- add_simulator(spec, function(n, mu, sigma) rnorm(n, mu, sigma))
-simulate(spec, n = 10, par = c(mu = 5, sigma = 2))
+spec <- model_spec(
+  loglik_fn = function(y, rate) sum(dexp(y, rate, log = TRUE)),
+  par_names = "rate",
+  par_bounds = list(rate = c(1e-6, Inf))
+)
+spec <- add_simulator(spec, function(n, rate) rexp(n, rate))
+simulate(spec, n = 10, par = c(rate = 2))
 }

@@ -9,7 +9,8 @@ model_spec(
   par_names,
   par_bounds = NULL,
   name = NULL,
-  validate = TRUE
+  validate = TRUE,
+  simulate_fn = NULL
 )
 }
 \arguments{
@@ -28,6 +29,10 @@ generated from the parameter names.}
 
 \item{validate}{Logical; if \code{TRUE} (default), validate inputs on construction.
 Set to \code{FALSE} for performance in tight loops.}
+
+\item{simulate_fn}{Optional data-generating function with signature
+\verb{function(n, ...)} where \code{...} are the model parameters, returning \code{n}
+observations. Used by \link[=simulate.model_spec]{simulate()}.}
 }
 \value{
 An S3 object of class \code{model_spec} with components:
@@ -37,6 +42,7 @@ An S3 object of class \code{model_spec} with components:
 \item{par_bounds}{Named list of bounds for each parameter}
 \item{n_par}{Number of parameters}
 \item{name}{Model name}
+\item{simulate_fn}{The data-generating function, or \code{NULL}}
 }
 }
 \description{

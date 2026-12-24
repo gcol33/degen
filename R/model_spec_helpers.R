@@ -30,7 +30,10 @@ model_spec_normal <- function(par = c("both", "mean", "sd"),
       },
       par_names = c("mu", "sigma"),
       par_bounds = list(mu = c(-Inf, Inf), sigma = c(1e-10, Inf)),
-      name = name
+      name = name,
+      simulate_fn = function(n, mu, sigma) {
+        stats::rnorm(n, mean = mu, sd = sigma)
+      }
     )
   } else if (par == "mean") {
     if (is.null(known_sd)) stop("known_sd required when par = 'mean'", call. = FALSE)
@@ -41,7 +44,10 @@ model_spec_normal <- function(par = c("both", "mean", "sd"),
       },
       par_names = "mu",
       par_bounds = list(mu = c(-Inf, Inf)),
-      name = paste0(name, "(sd=", known_sd, ")")
+      name = paste0(name, "(sd=", known_sd, ")"),
+      simulate_fn = function(n, mu) {
+        stats::rnorm(n, mean = mu, sd = sd_val)
+      }
     )
   } else {
     if (is.null(known_mean)) stop("known_mean required when par = 'sd'", call. = FALSE)
@@ -52,7 +58,10 @@ model_spec_normal <- function(par = c("both", "mean", "sd"),
       },
       par_names = "sigma",
       par_bounds = list(sigma = c(1e-10, Inf)),
-      name = paste0(name, "(mu=", known_mean, ")")
+      name = paste0(name, "(mu=", known_mean, ")"),
+      simulate_fn = function(n, sigma) {
+        stats::rnorm(n, mean = mean_val, sd = sigma)
+      }
     )
   }
 }
@@ -75,7 +84,10 @@ model_spec_exponential <- function(name = "Exponential") {
     },
     par_names = "rate",
     par_bounds = list(rate = c(1e-10, Inf)),
-    name = name
+    name = name,
+    simulate_fn = function(n, rate) {
+      stats::rexp(n, rate = rate)
+    }
   )
 }
 
@@ -104,7 +116,10 @@ model_spec_gamma <- function(par = c("shape_rate", "shape_scale", "rate", "scale
       },
       par_names = c("shape", "rate"),
       par_bounds = list(shape = c(1e-10, Inf), rate = c(1e-10, Inf)),
-      name = name
+      name = name,
+      simulate_fn = function(n, shape, rate) {
+        stats::rgamma(n, shape = shape, rate = rate)
+      }
     )
   } else if (par == "shape_scale") {
     model_spec(
@@ -113,7 +128,10 @@ model_spec_gamma <- function(par = c("shape_rate", "shape_scale", "rate", "scale
       },
       par_names = c("shape", "scale"),
       par_bounds = list(shape = c(1e-10, Inf), scale = c(1e-10, Inf)),
-      name = paste0(name, "(scale)")
+      name = paste0(name, "(scale)"),
+      simulate_fn = function(n, shape, scale) {
+        stats::rgamma(n, shape = shape, scale = scale)
+      }
     )
   } else if (par == "rate") {
     if (is.null(known_shape)) stop("known_shape required when par = 'rate'", call. = FALSE)
@@ -124,7 +142,10 @@ model_spec_gamma <- function(par = c("shape_rate", "shape_scale", "rate", "scale
       },
       par_names = "rate",
       par_bounds = list(rate = c(1e-10, Inf)),
-      name = paste0(name, "(shape=", known_shape, ")")
+      name = paste0(name, "(shape=", known_shape, ")"),
+      simulate_fn = function(n, rate) {
+        stats::rgamma(n, shape = shape_val, rate = rate)
+      }
     )
   } else {
     if (is.null(known_shape)) stop("known_shape required when par = 'scale'", call. = FALSE)
@@ -135,7 +156,10 @@ model_spec_gamma <- function(par = c("shape_rate", "shape_scale", "rate", "scale
       },
       par_names = "scale",
       par_bounds = list(scale = c(1e-10, Inf)),
-      name = paste0(name, "(shape=", known_shape, ")")
+      name = paste0(name, "(shape=", known_shape, ")"),
+      simulate_fn = function(n, scale) {
+        stats::rgamma(n, shape = shape_val, scale = scale)
+      }
     )
   }
 }
@@ -158,7 +182,10 @@ model_spec_poisson <- function(name = "Poisson") {
     },
     par_names = "lambda",
     par_bounds = list(lambda = c(1e-10, Inf)),
-    name = name
+    name = name,
+    simulate_fn = function(n, lambda) {
+      stats::rpois(n, lambda = lambda)
+    }
   )
 }
 
@@ -176,14 +203,17 @@ model_spec_poisson <- function(name = "Poisson") {
 #' loglik(spec, y, c(prob = 0.3))
 model_spec_binomial <- function(size, name = "Binomial") {
   if (missing(size)) stop("`size` (number of trials) is required", call. = FALSE)
-  n <- size
+  force(size)
   spec <- model_spec(
     loglik_fn = function(y, prob) {
-      sum(stats::dbinom(y, size = n, prob = prob, log = TRUE))
+      sum(stats::dbinom(y, size = size, prob = prob, log = TRUE))
     },
     par_names = "prob",
     par_bounds = list(prob = c(1e-10, 1 - 1e-10)),
-    name = paste0(name, "(n=", size, ")")
+    name = paste0(name, "(n=", size, ")"),
+    simulate_fn = function(n, prob) {
+      stats::rbinom(n, size = size, prob = prob)
+    }
   )
   spec$size <- size
   spec
@@ -207,7 +237,10 @@ model_spec_beta <- function(name = "Beta") {
     },
     par_names = c("shape1", "shape2"),
     par_bounds = list(shape1 = c(1e-10, Inf), shape2 = c(1e-10, Inf)),
-    name = name
+    name = name,
+    simulate_fn = function(n, shape1, shape2) {
+      stats::rbeta(n, shape1 = shape1, shape2 = shape2)
+    }
   )
 }
 
@@ -229,7 +262,10 @@ model_spec_lognormal <- function(name = "LogNormal") {
     },
     par_names = c("meanlog", "sdlog"),
     par_bounds = list(meanlog = c(-Inf, Inf), sdlog = c(1e-10, Inf)),
-    name = name
+    name = name,
+    simulate_fn = function(n, meanlog, sdlog) {
+      stats::rlnorm(n, meanlog = meanlog, sdlog = sdlog)
+    }
   )
 }
 
@@ -251,7 +287,10 @@ model_spec_weibull <- function(name = "Weibull") {
     },
     par_names = c("shape", "scale"),
     par_bounds = list(shape = c(1e-10, Inf), scale = c(1e-10, Inf)),
-    name = name
+    name = name,
+    simulate_fn = function(n, shape, scale) {
+      stats::rweibull(n, shape = shape, scale = scale)
+    }
   )
 }
 
@@ -278,7 +317,10 @@ model_spec_negbinom <- function(par = c("size_prob", "size_mu"),
       },
       par_names = c("size", "prob"),
       par_bounds = list(size = c(1e-10, Inf), prob = c(1e-10, 1 - 1e-10)),
-      name = name
+      name = name,
+      simulate_fn = function(n, size, prob) {
+        stats::rnbinom(n, size = size, prob = prob)
+      }
     )
   } else {
     model_spec(
@@ -287,7 +329,10 @@ model_spec_negbinom <- function(par = c("size_prob", "size_mu"),
       },
       par_names = c("size", "mu"),
       par_bounds = list(size = c(1e-10, Inf), mu = c(1e-10, Inf)),
-      name = paste0(name, "(mu)")
+      name = paste0(name, "(mu)"),
+      simulate_fn = function(n, size, mu) {
+        stats::rnbinom(n, size = size, mu = mu)
+      }
     )
   }
 }
@@ -312,6 +357,9 @@ model_spec_uniform <- function(name = "Uniform") {
     },
     par_names = c("min", "max"),
     par_bounds = list(min = c(-Inf, Inf), max = c(-Inf, Inf)),
-    name = name
+    name = name,
+    simulate_fn = function(n, min, max) {
+      stats::runif(n, min = min, max = max)
+    }
   )
 }
