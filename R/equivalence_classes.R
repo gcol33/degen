@@ -56,7 +56,7 @@
 #'
 #' set.seed(123)
 #' y <- rexp(50, rate = 2)
-#' classes <- equivalence_classes(models, y, n_points = 10)
+#' classes <- equivalence_classes(models, y, n_points = 20)
 #' print(classes)
 equivalence_classes <- function(specs,
                                 y,
@@ -83,8 +83,10 @@ equivalence_classes <- function(specs,
 
   # Ensure names
   if (is.null(names(specs))) {
-    names(specs) <- paste0("model_", seq_along(specs))
+    names(specs) <- rep("", length(specs))
   }
+  unnamed <- is.na(names(specs)) | names(specs) == ""
+  names(specs)[unnamed] <- paste0("model_", which(unnamed))
 
   model_names <- names(specs)
   n_models <- length(specs)
@@ -202,11 +204,8 @@ equivalence_classes <- function(specs,
   names(classes) <- paste0("class_", seq_len(n_classes))
 
   # Membership vector
-  membership <- integer(n_models)
+  membership <- match(roots, unique_roots)
   names(membership) <- model_names
-  for (k in seq_len(n_classes)) {
-    membership[classes[[k]]] <- k
-  }
 
   structure(
     list(

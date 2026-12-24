@@ -77,6 +77,6 @@ models <- list(exp = exp_spec, gamma1 = gamma1_spec, gamma2 = gamma2_spec)
 
 set.seed(123)
 y <- rexp(50, rate = 2)
-classes <- equivalence_classes(models, y, n_points = 10)
+classes <- equivalence_classes(models, y, n_points = 20)
 print(classes)
 }
