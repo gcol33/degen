@@ -133,19 +133,20 @@ exp_model <- model_spec_exponential()
 gamma_model <- model_spec_gamma(par = "rate", known_shape = 1)
 pair <- equivalence_pair(exp_model, gamma_model)
 
-compare_surfaces(pair, y, tol = 1e-4)
+compare_surfaces(pair, y)
 #> <surface_comparison>
 #> Conclusion: Models appear EQUIVALENT
-#> Points tested: 200
-#> Max discrepancy: 6.79e-06
-#> Tolerance: 1.00e-04
+#> Points tested: 204
+#> Max discrepancy: 0.00e+00
+#> Tolerance: 1.00e-06
 #> Method: grid
 ```
 
 A gamma distribution with shape one is the exponential distribution, so
-the largest discrepancy over the 200 points tested stays below the
-tolerance. With the default tolerance of `1e-6` the discrepancy of the
-numerical search, about `7e-6`, would exceed it.
+the largest discrepancy over the points tested stays below the default
+tolerance of `1e-6`. The points tested are, in each direction, 100
+sampled parameter values and the two values with the lowest and the
+highest log-likelihood found for that model.
 
 The second model below has two means that enter the likelihood only
 through their sum:
@@ -169,12 +170,12 @@ identifiability_check(sum_model, y2, par = c(a = 2, b = 3))
 #>   b: NON-IDENTIFIABLE
 #> 
 #> Non-identified directions:
-#>   0.71*a -0.71*b
+#>   -0.71*a + 0.71*b
 #> 
 #> Identified functions:
-#>   -0.71*a -0.71*b
+#>   0.71*a + 0.71*b
 #> 
-#> Condition number: 4.1e+12
+#> Condition number: 5.6e+15
 #> Rank: 1 / 2
 ```
 
@@ -191,7 +192,7 @@ equivalent models:
 gamma2_model <- model_spec_gamma(par = "rate", known_shape = 2)
 models <- list(exponential = exp_model, gamma1 = gamma_model,
                gamma2 = gamma2_model)
-equivalence_classes(models, y, tol = 1e-4)
+equivalence_classes(models, y)
 ```
 
 [`compare_all_pairs()`](https://gcol33.github.io/degen/reference/compare_all_pairs.md)

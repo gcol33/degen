@@ -1,7 +1,7 @@
 # degen: Detect Observational Equivalence and Non-Identifiability in Models
 
 Tools for detecting whether statistical model specifications are
-'observationally equivalent', diagnosing identifiability problems, and
+observationally equivalent, diagnosing identifiability problems, and
 characterizing equivalence classes among competing formulations.
 
 ## See also

@@ -56,6 +56,31 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="degen-development-version">degen (development version)<a class="anchor" aria-label="anchor" href="#degen-development-version"></a></h2>
+<ul><li>
+<code><a href="../reference/compare_surfaces.html">compare_surfaces()</a></code> now refines each likelihood match with Newton steps, so models with identical likelihoods are reported as equivalent at the default <code>tol = 1e-6</code>. Before, the optimizer’s parameter tolerance left discrepancies near 1e-5, and pairs such as Exponential vs Gamma(shape = 1) were reported as not equivalent unless <code>tol</code> was relaxed. This also affects <code><a href="../reference/equivalence_classes.html">equivalence_classes()</a></code>, <code><a href="../reference/compare_all_pairs.html">compare_all_pairs()</a></code>, <code><a href="../reference/find_equivalent_to.html">find_equivalent_to()</a></code> and the sensitivity functions.</li>
+<li>
+<code><a href="../reference/compare_surfaces.html">compare_surfaces()</a></code> finds the matching parameter when it lies in a small part of the other model’s bounds. The match is now located on the segment between a low and a high log-likelihood point of the target model before the local search runs. Before, a reciprocal reparameterization such as Weibull(shape = 1, scale) against Exponential(rate), with corresponding bounds, was reported as not equivalent.</li>
+<li>
+<code><a href="../reference/compare_surfaces.html">compare_surfaces()</a></code> also tests the parameter points with the lowest and the highest log-likelihood found for each model, so two models whose log-likelihood ranges differ are separated for every seed. <code>n_tested</code> and the evidence tables include these points.</li>
+<li>
+<code>compare_surfaces(method = "optimization")</code> no longer crashes R when both models have two or more parameters; the outer search uses <code><a href="https://rdrr.io/r/stats/nlminb.html" class="external-link">nlminb()</a></code> because L-BFGS-B cannot be nested in itself.</li>
+<li>
+<code><a href="../reference/compare_surfaces.html">compare_surfaces()</a></code> reports a discrepancy within floating-point rounding of the log-likelihood value as zero.</li>
+<li>
+<code><a href="../reference/compare_surfaces.html">compare_surfaces()</a></code> checks that <code>n_points</code> is a positive whole number.</li>
+<li>
+<code><a href="../reference/compare_surfaces.html">compare_surfaces()</a></code> no longer reports equivalence when a model’s log-likelihood is not finite at any sampled point (for example data outside the model’s support). It warns and returns <code>equivalent = FALSE</code> with <code>max_discrepancy = NA</code>.</li>
+<li>
+<code><a href="../reference/equivalence_classes.html">equivalence_classes()</a></code> returns a correct <code>membership</code> vector when <code>specs</code> has missing or duplicated names; unnamed elements are named <code>model_&lt;i&gt;</code>.</li>
+<li>
+<code><a href="../reference/profile_ci.html">profile_ci()</a></code> no longer fails when the profile grid contains points where the log-likelihood is <code>NaN</code>, and <code><a href="../reference/profile_likelihood.html">profile_likelihood()</a></code> returns an empty data frame when the parameter sits on its bound.</li>
+<li>
+<code><a href="../reference/fisher_analytical.html">fisher_analytical()</a></code> and <code><a href="../reference/symbolic_fisher.html">symbolic_fisher()</a></code> use the number of trials of <code><a href="../reference/model_spec_binomial.html">model_spec_binomial()</a></code>; before, the binomial information assumed one trial.</li>
+<li>
+<code><a href="../reference/symbolic_fisher.html">symbolic_fisher()</a></code> uses the closed form for <code><a href="../reference/model_spec_lognormal.html">model_spec_lognormal()</a></code> and falls back to numerical computation when a closed form does not cover the spec’s parameters (negative binomial, single-parameter normal, gamma with scale); these cases raised an error before.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.15.0" id="degen-0150">degen 0.15.0<a class="anchor" aria-label="anchor" href="#degen-0150"></a></h2>
 <ul><li>Code elegance improvements:
 <ul><li>Extracted <code>format_eigenvector()</code> helper to eliminate duplicate code in identifiability analysis</li>

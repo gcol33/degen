@@ -46,7 +46,7 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../articles/degen.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
+<li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><hr class="dropdown-divider"></li>
@@ -81,7 +81,7 @@
                         <h4 data-toc-skip class="author">Gilles
 Colling</h4>
             
-            <h4 data-toc-skip class="date">2026-11-02</h4>
+            <h4 data-toc-skip class="date">2026-12-24</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/gcol33/degen/blob/HEAD/vignettes/identifiability-diagnostics.Rmd" class="external-link"><code>vignettes/identifiability-diagnostics.Rmd</code></a></small>
       <div class="d-none name"><code>identifiability-diagnostics.Rmd</code></div>
@@ -242,11 +242,11 @@ trade off while keeping a + b constant.</p>
 </h3>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">info</span><span class="op">)</span></span></code></pre></div>
-<p><div class="svg-container"><button type="button" class="btn btn-primary btn-copy-svg" title="Copy SVG to clipboard" aria-label="Copy SVG to clipboard" data-bs-toggle="tooltip" data-bs-placement="left"><i class="fa fa-copy"></i></button>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='504.00pt' height='311.50pt' viewBox='0 0 504.00 311.50' class="r-plt inline-svg" style="width:100%;height:auto;" role="img" aria-label="Bar chart showing eigenvalue spectrum of the Fisher information matrix. One eigenvalue is positive indicating an identifiable direction, while the other is near zero indicating a non-identifiable direction (the null space)."><title>Bar chart showing eigenvalue spectrum of the Fisher information matrix. One eigenvalue is positive indicating an identifiable direction, while the other is near zero indicating a non-identifiable direction (the null space).</title>
-<g class='svglite'>
-<defs>
-  <style type='text/css'><![CDATA[
+<p><div class="svg-container"><button type="button" class="btn btn-primary btn-copy-svg" title="Copy SVG to clipboard" aria-label="Copy SVG to clipboard" data-bs-toggle="tooltip" data-bs-placement="left"><i class="fa fa-copy"></i></button><?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="504.00pt" height="311.50pt" viewBox="0 0 504.00 311.50" class="r-plt inline-svg" style="width:100%;height:auto;" role="img" aria-label="Bar chart showing eigenvalue spectrum of the Fisher information matrix. One eigenvalue is positive indicating an identifiable direction, while the other is near zero indicating a non-identifiable direction (the null space)."><title>Bar chart showing eigenvalue spectrum of the Fisher information matrix. One eigenvalue is positive indicating an identifiable direction, while the other is near zero indicating a non-identifiable direction (the null space).</title>
+  <g class="svglite">
+    <defs>
+      <style type="text/css"><![CDATA[
     /* theme-aware-processed */
     .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite circle {
       fill: none;
@@ -271,45 +271,46 @@ trade off while keeping a + b constant.</p>
       stroke: none;
     }
   ]]></style>
-</defs>
-<rect width='100%' height='100%' style='stroke: none; fill: #F5F6F8;'/>
-<defs>
-  <clipPath id='cpMC4wMHw1MDQuMDB8MC4wMHwzMTEuNTA='>
-    <rect x='0.00' y='0.00' width='504.00' height='311.50' />
-  </clipPath>
-</defs>
-<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwzMTEuNTA=)'>
-<rect x='74.40' y='59.04' width='174.55' height='177.24' style='stroke-width: 0.75; stroke: none; fill: #4682B4;' />
-<rect x='283.85' y='236.28' width='174.55' height='0.000000000057' style='stroke-width: 0.75; stroke: none; fill: #B22222;' />
-<text x='161.67' y='263.98' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>eig_1</text>
-<text x='371.13' y='263.98' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>eig_2</text>
-<text x='266.40' y='34.67' text-anchor='middle' style='font-size: 1.44em; font-weight: bold; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>Eigenvalue Spectrum</text>
-<text transform='translate(12.96,148.55) rotate(-90)' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>Eigenvalue</text>
-<line x1='59.04' y1='236.28' x2='59.04' y2='59.04' style='stroke-width: 0.75;' />
-<line x1='59.04' y1='236.28' x2='51.84' y2='236.28' style='stroke-width: 0.75;' />
-<line x1='59.04' y1='191.97' x2='51.84' y2='191.97' style='stroke-width: 0.75;' />
-<line x1='59.04' y1='147.66' x2='51.84' y2='147.66' style='stroke-width: 0.75;' />
-<line x1='59.04' y1='103.35' x2='51.84' y2='103.35' style='stroke-width: 0.75;' />
-<line x1='59.04' y1='59.04' x2='51.84' y2='59.04' style='stroke-width: 0.75;' />
-<text transform='translate(41.76,236.28) rotate(-90)' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>0</text>
-<text transform='translate(41.76,191.97) rotate(-90)' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>50</text>
-<text transform='translate(41.76,147.66) rotate(-90)' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>100</text>
-<text transform='translate(41.76,103.35) rotate(-90)' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>150</text>
-<text transform='translate(41.76,59.04) rotate(-90)' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>200</text>
-</g>
-<defs>
-  <clipPath id='cpNTkuMDR8NDczLjc2fDU5LjA0fDIzOC4wNg=='>
-    <rect x='59.04' y='59.04' width='414.72' height='179.02' />
-  </clipPath>
-</defs>
-<g clip-path='url(#cpNTkuMDR8NDczLjc2fDU5LjA0fDIzOC4wNg==)'>
-<line x1='59.04' y1='236.28' x2='473.76' y2='236.28' style='stroke-width: 0.75; stroke: #7F7F7F; stroke-dasharray: 4.00,4.00;' />
-</g>
-<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwzMTEuNTA=)'>
-<text x='266.40' y='51.84' text-anchor='middle' style='font-size: 0.96em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>Condition: 3.1e+12 | Rank: 1/2</text>
-</g>
-</g>
-</svg></div></p>
+    </defs>
+    <rect width="100%" height="100%" style="stroke: none; fill: #F5F6F8;"/>
+    <defs>
+      <clipPath id="f1-cpMC4wMHw1MDQuMDB8MC4wMHwzMTEuNTA=">
+        <rect x="0.00" y="0.00" width="504.00" height="311.50"/>
+      </clipPath>
+    </defs>
+    <g clip-path="url(#f1-cpMC4wMHw1MDQuMDB8MC4wMHwzMTEuNTA=)">
+      <rect x="74.40" y="59.04" width="174.55" height="177.24" style="stroke-width: 0.75; stroke: none; fill: #4682B4;"/>
+      <rect x="283.85" y="236.28" width="174.55" height="0.000000000057" style="stroke-width: 0.75; stroke: none; fill: #B22222;"/>
+      <text x="161.67" y="263.98" text-anchor="middle" style="font-size: 1.2em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">eig_1</text>
+      <text x="371.13" y="263.98" text-anchor="middle" style="font-size: 1.2em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">eig_2</text>
+      <text x="266.40" y="34.67" text-anchor="middle" style="font-size: 1.44em; font-weight: bold; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Eigenvalue Spectrum</text>
+      <text transform="translate(12.96,148.55) rotate(-90)" text-anchor="middle" style="font-size: 1.2em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Eigenvalue</text>
+      <line x1="59.04" y1="236.28" x2="59.04" y2="59.04" style="stroke-width: 0.75;"/>
+      <line x1="59.04" y1="236.28" x2="51.84" y2="236.28" style="stroke-width: 0.75;"/>
+      <line x1="59.04" y1="191.97" x2="51.84" y2="191.97" style="stroke-width: 0.75;"/>
+      <line x1="59.04" y1="147.66" x2="51.84" y2="147.66" style="stroke-width: 0.75;"/>
+      <line x1="59.04" y1="103.35" x2="51.84" y2="103.35" style="stroke-width: 0.75;"/>
+      <line x1="59.04" y1="59.04" x2="51.84" y2="59.04" style="stroke-width: 0.75;"/>
+      <text transform="translate(41.76,236.28) rotate(-90)" text-anchor="middle" style="font-size: 1.2em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0</text>
+      <text transform="translate(41.76,191.97) rotate(-90)" text-anchor="middle" style="font-size: 1.2em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">50</text>
+      <text transform="translate(41.76,147.66) rotate(-90)" text-anchor="middle" style="font-size: 1.2em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">100</text>
+      <text transform="translate(41.76,103.35) rotate(-90)" text-anchor="middle" style="font-size: 1.2em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">150</text>
+      <text transform="translate(41.76,59.04) rotate(-90)" text-anchor="middle" style="font-size: 1.2em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">200</text>
+    </g>
+    <defs>
+      <clipPath id="f1-cpNTkuMDR8NDczLjc2fDU5LjA0fDIzOC4wNg==">
+        <rect x="59.04" y="59.04" width="414.72" height="179.02"/>
+      </clipPath>
+    </defs>
+    <g clip-path="url(#f1-cpNTkuMDR8NDczLjc2fDU5LjA0fDIzOC4wNg==)">
+      <line x1="59.04" y1="236.28" x2="473.76" y2="236.28" style="stroke-width: 0.75; stroke: #7F7F7F; stroke-dasharray: 4.00,4.00;"/>
+    </g>
+    <g clip-path="url(#f1-cpMC4wMHw1MDQuMDB8MC4wMHwzMTEuNTA=)">
+      <text x="266.40" y="51.84" text-anchor="middle" style="font-size: 0.96em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Condition: 3.1e+12 | Rank: 1/2</text>
+    </g>
+  </g>
+</svg>
+</div></p>
 </div>
 <div class="section level3">
 <h3 id="profile-likelihood">Profile likelihood<a class="anchor" aria-label="anchor" href="#profile-likelihood"></a>

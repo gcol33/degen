@@ -74,6 +74,8 @@ result <- compare_surfaces(pair, y, n_points = 30, progress = FALSE)
 print(result)
 ```
 
+`Points tested` counts, in each direction, the `n_points` sampled configurations and the two configurations with the lowest and the highest log-likelihood found for the source model.
+
 ### Interpreting results
 
 The key outputs are:
@@ -126,6 +128,8 @@ relaxed <- compare_surfaces(pair, y, n_points = 30, tol = 1e-4, progress = FALSE
 cat("Strict (tol=1e-8):", strict$equivalent, "max discrepancy:", strict$max_discrepancy, "\n")
 cat("Relaxed (tol=1e-4):", relaxed$equivalent, "max discrepancy:", relaxed$max_discrepancy, "\n")
 ```
+
+The two likelihoods of this pair agree to rounding error, so both tolerances give the same conclusion.
 
 **Guidelines**:
 

@@ -46,7 +46,7 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../articles/degen.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
+<li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><hr class="dropdown-divider"></li>
@@ -81,7 +81,7 @@
                         <h4 data-toc-skip class="author">Gilles
 Colling</h4>
             
-            <h4 data-toc-skip class="date">2026-11-02</h4>
+            <h4 data-toc-skip class="date">2026-12-24</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/gcol33/degen/blob/HEAD/vignettes/comparing-models.Rmd" class="external-link"><code>vignettes/comparing-models.Rmd</code></a></small>
       <div class="d-none name"><code>comparing-models.Rmd</code></div>
@@ -150,11 +150,15 @@ dataset.</p>
 <span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_surfaces.html">compare_surfaces</a></span><span class="op">(</span><span class="va">pair</span>, <span class="va">y</span>, n_points <span class="op">=</span> <span class="fl">30</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;surface_comparison&gt;</span></span>
-<span><span class="co">#&gt; Conclusion: Models are NOT EQUIVALENT</span></span>
-<span><span class="co">#&gt; Points tested: 60</span></span>
-<span><span class="co">#&gt; Max discrepancy: 2.80e-05</span></span>
+<span><span class="co">#&gt; Conclusion: Models appear EQUIVALENT</span></span>
+<span><span class="co">#&gt; Points tested: 64</span></span>
+<span><span class="co">#&gt; Max discrepancy: 0.00e+00</span></span>
 <span><span class="co">#&gt; Tolerance: 1.00e-06</span></span>
 <span><span class="co">#&gt; Method: grid</span></span></code></pre></div>
+<p><code>Points tested</code> counts, in each direction, the
+<code>n_points</code> sampled configurations and the two configurations
+with the lowest and the highest log-likelihood found for the source
+model.</p>
 </div>
 <div class="section level3">
 <h3 id="interpreting-results">Interpreting results<a class="anchor" aria-label="anchor" href="#interpreting-results"></a>
@@ -184,7 +188,7 @@ point can be matched:</p>
 <code class="sourceCode R"><span><span class="va">result_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_surfaces.html">compare_surfaces</a></span><span class="op">(</span><span class="va">pair</span>, <span class="va">y</span>, n_points <span class="op">=</span> <span class="fl">30</span>,</span>
 <span>                                method <span class="op">=</span> <span class="st">"grid"</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">result_grid</span><span class="op">$</span><span class="va">max_discrepancy</span></span>
-<span><span class="co">#&gt; [1] 2.785233e-05</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0</span></span></code></pre></div>
 <p><strong>When to use</strong>: General-purpose method, good for most
 cases.</p>
 </div>
@@ -196,7 +200,7 @@ cases.</p>
 <code class="sourceCode R"><span><span class="va">result_optim</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_surfaces.html">compare_surfaces</a></span><span class="op">(</span><span class="va">pair</span>, <span class="va">y</span>, n_points <span class="op">=</span> <span class="fl">30</span>,</span>
 <span>                                 method <span class="op">=</span> <span class="st">"optimization"</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">result_optim</span><span class="op">$</span><span class="va">max_discrepancy</span></span>
-<span><span class="co">#&gt; [1] 3.290648e-05</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0</span></span></code></pre></div>
 <p><strong>When to use</strong>: When you expect non-equivalence and
 want to find a clear counterexample quickly.</p>
 </div>
@@ -214,9 +218,11 @@ be:</p>
 <span><span class="va">relaxed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_surfaces.html">compare_surfaces</a></span><span class="op">(</span><span class="va">pair</span>, <span class="va">y</span>, n_points <span class="op">=</span> <span class="fl">30</span>, tol <span class="op">=</span> <span class="fl">1e-4</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Strict (tol=1e-8):"</span>, <span class="va">strict</span><span class="op">$</span><span class="va">equivalent</span>, <span class="st">"max discrepancy:"</span>, <span class="va">strict</span><span class="op">$</span><span class="va">max_discrepancy</span>, <span class="st">"\n"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Strict (tol=1e-8): FALSE max discrepancy: 3.032093e-05</span></span>
+<span><span class="co">#&gt; Strict (tol=1e-8): TRUE max discrepancy: 0</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Relaxed (tol=1e-4):"</span>, <span class="va">relaxed</span><span class="op">$</span><span class="va">equivalent</span>, <span class="st">"max discrepancy:"</span>, <span class="va">relaxed</span><span class="op">$</span><span class="va">max_discrepancy</span>, <span class="st">"\n"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Relaxed (tol=1e-4): TRUE max discrepancy: 1.888234e-05</span></span></code></pre></div>
+<span><span class="co">#&gt; Relaxed (tol=1e-4): TRUE max discrepancy: 0</span></span></code></pre></div>
+<p>The two likelihoods of this pair agree to rounding error, so both
+tolerances give the same conclusion.</p>
 <p><strong>Guidelines</strong>:</p>
 <ul>
 <li><p><code>1e-6</code> (default): Standard numerical
@@ -247,8 +253,8 @@ differences</p></li>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">result_diff</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;surface_comparison&gt;</span></span>
 <span><span class="co">#&gt; Conclusion: Models are NOT EQUIVALENT</span></span>
-<span><span class="co">#&gt; Points tested: 60</span></span>
-<span><span class="co">#&gt; Max discrepancy: 2.71e+02</span></span>
+<span><span class="co">#&gt; Points tested: 64</span></span>
+<span><span class="co">#&gt; Max discrepancy: 3.41e+02</span></span>
 <span><span class="co">#&gt; Tolerance: 1.00e-06</span></span>
 <span><span class="co">#&gt; Method: grid</span></span></code></pre></div>
 </div>
@@ -272,11 +278,10 @@ performs all pairwise comparisons and groups equivalent models:</p>
 <span><span class="va">classes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/equivalence_classes.html">equivalence_classes</a></span><span class="op">(</span><span class="va">models</span>, <span class="va">y</span>, n_points <span class="op">=</span> <span class="fl">20</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">classes</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;equiv_classes&gt;</span></span>
-<span><span class="co">#&gt; 3 models -&gt; 3 equivalence classes</span></span>
+<span><span class="co">#&gt; 3 models -&gt; 2 equivalence classes</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Class 1: exp</span></span>
-<span><span class="co">#&gt; Class 2: gamma1</span></span>
-<span><span class="co">#&gt; Class 3: gamma2</span></span></code></pre></div>
+<span><span class="co">#&gt; Class 1: exp, gamma1 (equivalent)</span></span>
+<span><span class="co">#&gt; Class 2: gamma2</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="accessing-results">Accessing results<a class="anchor" aria-label="anchor" href="#accessing-results"></a>
@@ -284,18 +289,18 @@ performs all pairwise comparisons and groups equivalent models:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Number of distinct classes</span></span>
 <span><span class="fu"><a href="../reference/n_classes.html">n_classes</a></span><span class="op">(</span><span class="va">classes</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 3</span></span>
+<span><span class="co">#&gt; [1] 2</span></span>
 <span></span>
 <span><span class="co"># Members of each class</span></span>
 <span><span class="fu"><a href="../reference/class_members.html">class_members</a></span><span class="op">(</span><span class="va">classes</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "exp"</span></span>
+<span><span class="co">#&gt; [1] "exp"    "gamma1"</span></span>
 <span><span class="fu"><a href="../reference/class_members.html">class_members</a></span><span class="op">(</span><span class="va">classes</span>, <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "gamma1"</span></span>
+<span><span class="co">#&gt; [1] "gamma2"</span></span>
 <span></span>
 <span><span class="co"># Check if two specific models are equivalent</span></span>
 <span><span class="fu"><a href="../reference/are_equivalent.html">are_equivalent</a></span><span class="op">(</span><span class="va">classes</span>, <span class="st">"exp"</span>, <span class="st">"gamma1"</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   exp </span></span>
-<span><span class="co">#&gt; FALSE</span></span>
+<span><span class="co">#&gt;  exp </span></span>
+<span><span class="co">#&gt; TRUE</span></span>
 <span><span class="fu"><a href="../reference/are_equivalent.html">are_equivalent</a></span><span class="op">(</span><span class="va">classes</span>, <span class="st">"exp"</span>, <span class="st">"gamma2"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   exp </span></span>
 <span><span class="co">#&gt; FALSE</span></span></code></pre></div>
@@ -306,10 +311,10 @@ performs all pairwise comparisons and groups equivalent models:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Pairwise discrepancies</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">classes</span><span class="op">$</span><span class="va">discrepancies</span>, <span class="fl">6</span><span class="op">)</span></span>
-<span><span class="co">#&gt;               exp     gamma1   gamma2</span></span>
-<span><span class="co">#&gt; exp      0.000000   0.000031 149.2187</span></span>
-<span><span class="co">#&gt; gamma1   0.000031   0.000000 313.8425</span></span>
-<span><span class="co">#&gt; gamma2 149.218691 313.842512   0.0000</span></span></code></pre></div>
+<span><span class="co">#&gt;             exp   gamma1   gamma2</span></span>
+<span><span class="co">#&gt; exp      0.0000   0.0000 340.8155</span></span>
+<span><span class="co">#&gt; gamma1   0.0000   0.0000 340.8155</span></span>
+<span><span class="co">#&gt; gamma2 340.8155 340.8155   0.0000</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -339,11 +344,11 @@ performs all pairwise comparisons and groups equivalent models:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Visual matrix of equivalence relationships</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">classes</span><span class="op">)</span></span></code></pre></div>
-<p><div class="svg-container"><button type="button" class="btn btn-primary btn-copy-svg" title="Copy SVG to clipboard" aria-label="Copy SVG to clipboard" data-bs-toggle="tooltip" data-bs-placement="left"><i class="fa fa-copy"></i></button>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='504.00pt' height='311.50pt' viewBox='0 0 504.00 311.50' class="r-plt inline-svg" style="width:100%;height:auto;" role="img" aria-label="Heatmap showing pairwise equivalence relationships between three models (exp, gamma1, gamma2). Equivalent pairs shown in green, non-equivalent in red. Exponential and Gamma(1) are equivalent to each other but distinct from Gamma(2)."><title>Heatmap showing pairwise equivalence relationships between three models (exp, gamma1, gamma2). Equivalent pairs shown in green, non-equivalent in red. Exponential and Gamma(1) are equivalent to each other but distinct from Gamma(2).</title>
-<g class='svglite'>
-<defs>
-  <style type='text/css'><![CDATA[
+<p><div class="svg-container"><button type="button" class="btn btn-primary btn-copy-svg" title="Copy SVG to clipboard" aria-label="Copy SVG to clipboard" data-bs-toggle="tooltip" data-bs-placement="left"><i class="fa fa-copy"></i></button><?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="504.00pt" height="311.50pt" viewBox="0 0 504.00 311.50" class="r-plt inline-svg" style="width:100%;height:auto;" role="img" aria-label="Heatmap showing pairwise equivalence relationships between three models (exp, gamma1, gamma2). Equivalent pairs shown in green, non-equivalent in red. Exponential and Gamma(1) are equivalent to each other but distinct from Gamma(2)."><title>Heatmap showing pairwise equivalence relationships between three models (exp, gamma1, gamma2). Equivalent pairs shown in green, non-equivalent in red. Exponential and Gamma(1) are equivalent to each other but distinct from Gamma(2).</title>
+  <g class="svglite">
+    <defs>
+      <style type="text/css"><![CDATA[
     /* theme-aware-processed */
     .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite circle {
       fill: none;
@@ -368,40 +373,40 @@ performs all pairwise comparisons and groups equivalent models:</p>
       stroke: none;
     }
   ]]></style>
-</defs>
-<rect width='100%' height='100%' style='stroke: none; fill: #F5F6F8;'/>
-<defs>
-  <clipPath id='cpMC4wMHw1MDQuMDB8MC4wMHwzMTEuNTA='>
-    <rect x='0.00' y='0.00' width='504.00' height='311.50' />
-  </clipPath>
-</defs>
-<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwzMTEuNTA=)'>
-<text x='266.40' y='34.67' text-anchor='middle' style='font-size: 1.44em; font-weight: bold; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>Equivalence Classes (3 models -&gt; 3 classes)</text>
-</g>
-<defs>
-  <clipPath id='cpNTkuMDR8NDczLjc2fDU5LjA0fDIzOC4wNg=='>
-    <rect x='59.04' y='59.04' width='414.72' height='179.02' />
-  </clipPath>
-</defs>
-<g clip-path='url(#cpNTkuMDR8NDczLjc2fDU5LjA0fDIzOC4wNg==)'>
-<circle cx='321.65' cy='148.55' r='8.10' style='stroke-width: 0.75; stroke: #ED90A4; fill: #ED90A4;' />
-<circle cx='238.77' cy='100.70' r='8.10' style='stroke-width: 0.75; stroke: #7EBA68; fill: #7EBA68;' />
-<circle cx='238.77' cy='196.40' r='8.10' style='stroke-width: 0.75; stroke: #6FB1E7; fill: #6FB1E7;' />
-<circle cx='321.65' cy='148.55' r='8.10' style='stroke-width: 0.75;' />
-<circle cx='238.77' cy='100.70' r='8.10' style='stroke-width: 0.75;' />
-<circle cx='238.77' cy='196.40' r='8.10' style='stroke-width: 0.75;' />
-<text x='321.65' y='179.72' text-anchor='middle' style='font-size: 0.96em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>exp</text>
-<text x='238.77' y='131.87' text-anchor='middle' style='font-size: 0.96em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>gamma1</text>
-<text x='238.77' y='227.57' text-anchor='middle' style='font-size: 0.96em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>gamma2</text>
-<rect x='421.92' y='200.62' width='6.91' height='5.76' style='stroke-width: 0.75; fill: #ED90A4;' />
-<rect x='421.92' y='212.14' width='6.91' height='5.76' style='stroke-width: 0.75; fill: #7EBA68;' />
-<rect x='421.92' y='223.66' width='6.91' height='5.76' style='stroke-width: 0.75; fill: #6FB1E7;' />
-<text x='437.47' y='206.93' style='font-size: 0.96em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>Class 1</text>
-<text x='437.47' y='218.45' style='font-size: 0.96em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>Class 2</text>
-<text x='437.47' y='229.97' style='font-size: 0.96em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>Class 3</text>
-</g>
-</g>
-</svg></div></p>
+    </defs>
+    <rect width="100%" height="100%" style="stroke: none; fill: #F5F6F8;"/>
+    <defs>
+      <clipPath id="f1-cpMC4wMHw1MDQuMDB8MC4wMHwzMTEuNTA=">
+        <rect x="0.00" y="0.00" width="504.00" height="311.50"/>
+      </clipPath>
+    </defs>
+    <g clip-path="url(#f1-cpMC4wMHw1MDQuMDB8MC4wMHwzMTEuNTA=)">
+      <text x="266.40" y="34.67" text-anchor="middle" style="font-size: 1.44em; font-weight: bold; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Equivalence Classes (3 models -&gt; 2 classes)</text>
+    </g>
+    <defs>
+      <clipPath id="f1-cpNTkuMDR8NDczLjc2fDU5LjA0fDIzOC4wNg==">
+        <rect x="59.04" y="59.04" width="414.72" height="179.02"/>
+      </clipPath>
+    </defs>
+    <g clip-path="url(#f1-cpNTkuMDR8NDczLjc2fDU5LjA0fDIzOC4wNg==)">
+      <line x1="321.65" y1="148.55" x2="238.77" y2="100.70" style="stroke-width: 1.50; stroke: #228B22;"/>
+      <circle cx="321.65" cy="148.55" r="8.10" style="stroke-width: 0.75; stroke: #ED90A4; fill: #ED90A4;"/>
+      <circle cx="238.77" cy="100.70" r="8.10" style="stroke-width: 0.75; stroke: #ED90A4; fill: #ED90A4;"/>
+      <circle cx="238.77" cy="196.40" r="8.10" style="stroke-width: 0.75; stroke: #00C1B2; fill: #00C1B2;"/>
+      <circle cx="321.65" cy="148.55" r="8.10" style="stroke-width: 0.75;"/>
+      <circle cx="238.77" cy="100.70" r="8.10" style="stroke-width: 0.75;"/>
+      <circle cx="238.77" cy="196.40" r="8.10" style="stroke-width: 0.75;"/>
+      <text x="321.65" y="179.72" text-anchor="middle" style="font-size: 0.96em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">exp</text>
+      <text x="238.77" y="131.87" text-anchor="middle" style="font-size: 0.96em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">gamma1</text>
+      <text x="238.77" y="227.57" text-anchor="middle" style="font-size: 0.96em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">gamma2</text>
+      <rect x="421.92" y="212.14" width="6.91" height="5.76" style="stroke-width: 0.75; fill: #ED90A4;"/>
+      <rect x="421.92" y="223.66" width="6.91" height="5.76" style="stroke-width: 0.75; fill: #00C1B2;"/>
+      <text x="437.47" y="218.45" style="font-size: 0.96em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Class 1</text>
+      <text x="437.47" y="229.97" style="font-size: 0.96em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Class 2</text>
+    </g>
+  </g>
+</svg>
+</div></p>
 </div>
 <div class="section level3">
 <h3 id="likelihood-surface-visualization">Likelihood surface visualization<a class="anchor" aria-label="anchor" href="#likelihood-surface-visualization"></a>
@@ -414,11 +419,11 @@ performs all pairwise comparisons and groups equivalent models:</p>
 <span></span>
 <span><span class="co"># Plot the likelihood surface</span></span>
 <span><span class="fu"><a href="../reference/plot_likelihood_surface.html">plot_likelihood_surface</a></span><span class="op">(</span><span class="va">norm_spec</span>, <span class="va">y_norm</span>, par <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mu <span class="op">=</span> <span class="fl">5</span>, sigma <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><div class="svg-container"><button type="button" class="btn btn-primary btn-copy-svg" title="Copy SVG to clipboard" aria-label="Copy SVG to clipboard" data-bs-toggle="tooltip" data-bs-placement="left"><i class="fa fa-copy"></i></button>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='504.00pt' height='311.50pt' viewBox='0 0 504.00 311.50' class="r-plt inline-svg" style="width:100%;height:auto;" role="img" aria-label="2D contour plot of the log-likelihood surface for a normal distribution model with parameters mu and sigma. Contour lines show likelihood levels, with the peak near the true parameter values (mu=5, sigma=2)."><title>2D contour plot of the log-likelihood surface for a normal distribution model with parameters mu and sigma. Contour lines show likelihood levels, with the peak near the true parameter values (mu=5, sigma=2).</title>
-<g class='svglite'>
-<defs>
-  <style type='text/css'><![CDATA[
+<p><div class="svg-container"><button type="button" class="btn btn-primary btn-copy-svg" title="Copy SVG to clipboard" aria-label="Copy SVG to clipboard" data-bs-toggle="tooltip" data-bs-placement="left"><i class="fa fa-copy"></i></button><?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="504.00pt" height="311.50pt" viewBox="0 0 504.00 311.50" class="r-plt inline-svg" style="width:100%;height:auto;" role="img" aria-label="2D contour plot of the log-likelihood surface for a normal distribution model with parameters mu and sigma. Contour lines show likelihood levels, with the peak near the true parameter values (mu=5, sigma=2)."><title>2D contour plot of the log-likelihood surface for a normal distribution model with parameters mu and sigma. Contour lines show likelihood levels, with the peak near the true parameter values (mu=5, sigma=2).</title>
+  <g class="svglite">
+    <defs>
+      <style type="text/css"><![CDATA[
     /* theme-aware-processed */
     .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite circle {
       fill: none;
@@ -443,81 +448,74 @@ performs all pairwise comparisons and groups equivalent models:</p>
       stroke: none;
     }
   ]]></style>
-</defs>
-<rect width='100%' height='100%' style='stroke: none; fill: #F5F6F8;'/>
-<defs>
-  <clipPath id='cpMC4wMHw1MDQuMDB8MC4wMHwzMTEuNTA='>
-    <rect x='0.00' y='0.00' width='504.00' height='311.50' />
-  </clipPath>
-</defs>
-<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwzMTEuNTA=)'>
-<text x='266.40' y='34.67' text-anchor='middle' style='font-size: 1.44em; font-weight: bold; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>Log-Likelihood Contours</text>
-<text x='266.40' y='292.78' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>mu</text>
-<text transform='translate(12.96,148.55) rotate(-90)' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>sigma</text>
-</g>
-<defs>
-  <clipPath id='cpNTkuMDR8NDczLjc2fDU5LjA0fDIzOC4wNg=='>
-    <rect x='59.04' y='59.04' width='414.72' height='179.02' />
-  </clipPath>
-</defs>
-<g clip-path='url(#cpNTkuMDR8NDczLjc2fDU5LjA0fDIzOC4wNg==)'>
-<polyline points='285.99,224.76 281.41,224.66 284.89,221.28 285.99,221.19 286.07,221.28 286.31,224.66 285.99,224.76 ' style='stroke-width: 1.12; stroke: #4682B4;' />
-<polyline points='285.99,224.81 278.83,224.66 279.09,221.28 285.99,220.73 286.48,221.28 286.50,224.66 285.99,224.81 ' style='stroke-width: 1.12; stroke: #4682B4;' />
-<polyline points='278.16,224.72 277.96,224.66 277.68,221.28 278.16,220.61 285.99,220.04 287.08,221.28 286.77,224.66 285.99,224.90 278.16,224.72 ' style='stroke-width: 1.12; stroke: #4682B4;' />
-<polyline points='278.16,224.81 277.66,224.66 277.01,221.28 278.16,219.67 285.99,219.17 287.85,221.28 287.10,224.66 285.99,225.00 278.16,224.81 ' style='stroke-width: 1.12; stroke: #4682B4;' />
-</g>
-<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwzMTEuNTA=)'>
-<line x1='64.19' y1='238.06' x2='468.61' y2='238.06' style='stroke-width: 0.75;' />
-<line x1='64.19' y1='238.06' x2='64.19' y2='245.26' style='stroke-width: 0.75;' />
-<line x1='131.60' y1='238.06' x2='131.60' y2='245.26' style='stroke-width: 0.75;' />
-<line x1='199.00' y1='238.06' x2='199.00' y2='245.26' style='stroke-width: 0.75;' />
-<line x1='266.40' y1='238.06' x2='266.40' y2='245.26' style='stroke-width: 0.75;' />
-<line x1='333.80' y1='238.06' x2='333.80' y2='245.26' style='stroke-width: 0.75;' />
-<line x1='401.20' y1='238.06' x2='401.20' y2='245.26' style='stroke-width: 0.75;' />
-<line x1='468.61' y1='238.06' x2='468.61' y2='245.26' style='stroke-width: 0.75;' />
-<text x='64.19' y='263.98' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>-60</text>
-<text x='131.60' y='263.98' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>-40</text>
-<text x='199.00' y='263.98' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>-20</text>
-<text x='266.40' y='263.98' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>0</text>
-<text x='333.80' y='263.98' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>20</text>
-<text x='401.20' y='263.98' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>40</text>
-<text x='468.61' y='263.98' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>60</text>
-<line x1='59.04' y1='231.43' x2='59.04' y2='85.95' style='stroke-width: 0.75;' />
-<line x1='59.04' y1='231.43' x2='51.84' y2='231.43' style='stroke-width: 0.75;' />
-<line x1='59.04' y1='202.33' x2='51.84' y2='202.33' style='stroke-width: 0.75;' />
-<line x1='59.04' y1='173.24' x2='51.84' y2='173.24' style='stroke-width: 0.75;' />
-<line x1='59.04' y1='144.14' x2='51.84' y2='144.14' style='stroke-width: 0.75;' />
-<line x1='59.04' y1='115.05' x2='51.84' y2='115.05' style='stroke-width: 0.75;' />
-<line x1='59.04' y1='85.95' x2='51.84' y2='85.95' style='stroke-width: 0.75;' />
-<text transform='translate(41.76,231.43) rotate(-90)' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>0</text>
-<text transform='translate(41.76,202.33) rotate(-90)' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>10</text>
-<text transform='translate(41.76,173.24) rotate(-90)' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>20</text>
-<text transform='translate(41.76,144.14) rotate(-90)' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>30</text>
-<text transform='translate(41.76,115.05) rotate(-90)' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>40</text>
-<text transform='translate(41.76,85.95) rotate(-90)' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>50</text>
-<polygon points='59.04,238.06 473.76,238.06 473.76,59.04 59.04,59.04 ' style='stroke-width: 0.75;' />
-</g>
-<g clip-path='url(#cpNTkuMDR8NDczLjc2fDU5LjA0fDIzOC4wNg==)'>
-<polyline points='278.16,225.41 275.70,224.66 272.59,221.28 272.52,217.89 276.57,214.51 278.16,213.72 ' style='stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;' />
-<polyline points='285.99,213.50 288.35,214.51 292.97,217.89 292.89,221.28 289.35,224.66 285.99,225.69 278.16,225.41 ' style='stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;' />
-<line x1='285.11' y1='213.52' x2='285.99' y2='213.50' style='stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;' />
-<polyline points='278.16,225.32 275.99,224.66 273.25,221.28 273.70,217.89 278.16,214.63 282.34,214.51 285.99,214.40 286.25,214.51 291.63,217.89 292.14,221.28 ' style='stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;' />
-<polyline points='285.99,225.59 278.16,225.32 ' style='stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;' />
-<line x1='292.14' y1='221.28' x2='291.69' y2='221.59' style='stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;' />
-<polyline points='278.16,225.23 276.28,224.66 273.91,221.28 274.88,217.89 278.16,215.49 285.99,215.24 290.28,217.89 291.38,221.28 288.68,224.66 285.99,225.49 278.16,225.23 ' style='stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;' />
-<polyline points='278.16,225.14 276.58,224.66 274.57,221.28 276.05,217.89 278.16,216.36 285.99,216.07 288.94,217.89 290.63,221.28 288.34,224.66 285.99,225.38 278.16,225.14 ' style='stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;' />
-<polyline points='278.16,225.05 276.87,224.66 275.23,221.28 277.23,217.89 278.16,217.22 285.99,216.90 287.60,217.89 289.87,221.28 288.00,224.66 285.99,225.28 278.16,225.05 ' style='stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;' />
-<polyline points='278.16,224.96 277.17,224.66 275.90,221.28 278.16,218.09 282.22,217.89 285.99,217.73 286.26,217.89 289.12,221.28 287.67,224.66 285.99,225.18 278.16,224.96 ' style='stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;' />
-<polyline points='278.16,224.87 277.46,224.66 276.56,221.28 278.16,219.03 285.99,218.58 288.36,221.28 287.33,224.66 285.99,225.07 278.16,224.87 ' style='stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;' />
-<polyline points='278.16,224.78 277.76,224.66 277.22,221.28 278.16,219.96 285.99,219.44 287.61,221.28 287.00,224.66 285.99,224.97 278.16,224.78 ' style='stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;' />
-<polyline points='278.16,224.69 278.05,224.66 277.88,221.28 278.16,220.89 285.99,220.30 286.85,221.28 286.66,224.66 285.99,224.87 278.16,224.69 ' style='stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;' />
-<polyline points='285.99,224.76 281.22,224.66 284.46,221.28 285.99,221.16 286.10,221.28 286.33,224.66 285.99,224.76 ' style='stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;' />
-<circle cx='283.25' cy='225.61' r='4.05' style='stroke-width: 0.75; stroke: #B22222; fill: #B22222;' />
-<line x1='279.20' y1='229.66' x2='287.30' y2='221.56' style='stroke-width: 1.50;' />
-<line x1='279.20' y1='221.56' x2='287.30' y2='229.66' style='stroke-width: 1.50;' />
-</g>
-</g>
-</svg></div></p>
+    </defs>
+    <rect width="100%" height="100%" style="stroke: none; fill: #F5F6F8;"/>
+    <defs>
+      <clipPath id="f2-cpMC4wMHw1MDQuMDB8MC4wMHwzMTEuNTA=">
+        <rect x="0.00" y="0.00" width="504.00" height="311.50"/>
+      </clipPath>
+    </defs>
+    <g clip-path="url(#f2-cpMC4wMHw1MDQuMDB8MC4wMHwzMTEuNTA=)">
+      <text x="266.40" y="34.67" text-anchor="middle" style="font-size: 1.44em; font-weight: bold; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">Log-Likelihood Contours</text>
+      <text x="266.40" y="292.78" text-anchor="middle" style="font-size: 1.2em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">mu</text>
+      <text transform="translate(12.96,148.55) rotate(-90)" text-anchor="middle" style="font-size: 1.2em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">sigma</text>
+    </g>
+    <defs>
+      <clipPath id="f2-cpNTkuMDR8NDczLjc2fDU5LjA0fDIzOC4wNg==">
+        <rect x="59.04" y="59.04" width="414.72" height="179.02"/>
+      </clipPath>
+    </defs>
+    <g clip-path="url(#f2-cpNTkuMDR8NDczLjc2fDU5LjA0fDIzOC4wNg==)">
+      <polyline points="285.99,224.78 285.62,224.66 285.99,222.88 287.65,224.66 285.99,224.78 " style="stroke-width: 1.12; stroke: #4682B4;"/>
+      <polyline points="285.99,224.84 285.42,224.66 285.99,221.87 288.58,224.66 285.99,224.84 " style="stroke-width: 1.12; stroke: #4682B4;"/>
+      <polyline points="285.99,224.94 285.11,224.66 285.58,221.28 285.99,220.90 287.87,221.28 289.98,224.66 285.99,224.94 " style="stroke-width: 1.12; stroke: #4682B4;"/>
+      <polyline points="285.99,225.07 284.72,224.66 284.70,221.28 285.99,220.10 291.80,221.28 291.72,224.66 285.99,225.07 " style="stroke-width: 1.12; stroke: #4682B4;"/>
+    </g>
+    <g clip-path="url(#f2-cpMC4wMHw1MDQuMDB8MC4wMHwzMTEuNTA=)">
+      <line x1="105.27" y1="238.06" x2="427.53" y2="238.06" style="stroke-width: 0.75;"/>
+      <line x1="105.27" y1="238.06" x2="105.27" y2="245.26" style="stroke-width: 0.75;"/>
+      <line x1="185.84" y1="238.06" x2="185.84" y2="245.26" style="stroke-width: 0.75;"/>
+      <line x1="266.40" y1="238.06" x2="266.40" y2="245.26" style="stroke-width: 0.75;"/>
+      <line x1="346.96" y1="238.06" x2="346.96" y2="245.26" style="stroke-width: 0.75;"/>
+      <line x1="427.53" y1="238.06" x2="427.53" y2="245.26" style="stroke-width: 0.75;"/>
+      <text x="105.27" y="263.98" text-anchor="middle" style="font-size: 1.2em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">-40</text>
+      <text x="185.84" y="263.98" text-anchor="middle" style="font-size: 1.2em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">-20</text>
+      <text x="266.40" y="263.98" text-anchor="middle" style="font-size: 1.2em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0</text>
+      <text x="346.96" y="263.98" text-anchor="middle" style="font-size: 1.2em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20</text>
+      <text x="427.53" y="263.98" text-anchor="middle" style="font-size: 1.2em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">40</text>
+      <line x1="59.04" y1="231.43" x2="59.04" y2="92.32" style="stroke-width: 0.75;"/>
+      <line x1="59.04" y1="231.43" x2="51.84" y2="231.43" style="stroke-width: 0.75;"/>
+      <line x1="59.04" y1="196.65" x2="51.84" y2="196.65" style="stroke-width: 0.75;"/>
+      <line x1="59.04" y1="161.88" x2="51.84" y2="161.88" style="stroke-width: 0.75;"/>
+      <line x1="59.04" y1="127.10" x2="51.84" y2="127.10" style="stroke-width: 0.75;"/>
+      <line x1="59.04" y1="92.32" x2="51.84" y2="92.32" style="stroke-width: 0.75;"/>
+      <text transform="translate(41.76,231.43) rotate(-90)" text-anchor="middle" style="font-size: 1.2em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">0</text>
+      <text transform="translate(41.76,196.65) rotate(-90)" text-anchor="middle" style="font-size: 1.2em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">10</text>
+      <text transform="translate(41.76,161.88) rotate(-90)" text-anchor="middle" style="font-size: 1.2em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">20</text>
+      <text transform="translate(41.76,127.10) rotate(-90)" text-anchor="middle" style="font-size: 1.2em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">30</text>
+      <text transform="translate(41.76,92.32) rotate(-90)" text-anchor="middle" style="font-size: 1.2em; font-family: &quot;Roboto&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, system-ui, sans-serif;">40</text>
+      <polygon points="59.04,238.06 473.76,238.06 473.76,59.04 59.04,59.04 " style="stroke-width: 0.75;"/>
+    </g>
+    <g clip-path="url(#f2-cpNTkuMDR8NDczLjc2fDU5LjA0fDIzOC4wNg==)">
+      <polyline points="285.99,225.89 282.16,224.66 278.95,221.28 280.02,217.89 285.99,214.78 " style="stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;"/>
+      <polyline points="293.83,215.45 296.76,217.89 297.51,221.28 295.28,224.66 293.83,225.11 285.99,225.89 " style="stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;"/>
+      <line x1="285.99" y1="214.78" x2="286.90" y2="214.86" style="stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;"/>
+      <polyline points="285.99,225.76 282.55,224.66 279.81,221.28 281.55,217.89 285.99,215.58 293.83,216.33 295.70,217.89 296.91,221.28 295.01,224.66 293.83,225.03 285.99,225.76 " style="stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;"/>
+      <polyline points="285.99,225.64 282.93,224.66 280.67,221.28 283.09,217.89 285.99,216.38 293.83,217.22 294.64,217.89 296.31,221.28 294.75,224.66 293.83,224.94 285.99,225.64 " style="stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;"/>
+      <polyline points="285.99,225.52 283.31,224.66 281.53,221.28 284.62,217.89 285.99,217.18 292.19,217.89 293.83,218.13 295.72,221.28 294.48,224.66 293.83,224.86 285.99,225.52 " style="stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;"/>
+      <polyline points="285.99,225.40 283.69,224.66 282.39,221.28 285.99,217.98 293.83,219.12 295.12,221.28 294.22,224.66 293.83,224.78 285.99,225.40 " style="stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;"/>
+      <polyline points="285.99,225.27 284.08,224.66 283.25,221.28 285.99,218.77 293.83,220.12 294.52,221.28 293.95,224.66 293.83,224.70 285.99,225.27 " style="stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;"/>
+      <polyline points="285.99,225.15 284.46,224.66 284.11,221.28 285.99,219.56 293.83,221.11 293.93,221.28 293.83,222.07 292.91,224.66 285.99,225.15 " style="stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;"/>
+      <polyline points="285.99,225.03 284.84,224.66 284.98,221.28 285.99,220.35 290.58,221.28 291.18,224.66 285.99,225.03 " style="stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;"/>
+      <polyline points="285.99,224.91 285.23,224.66 285.84,221.28 285.99,221.14 286.69,221.28 289.45,224.66 285.99,224.91 " style="stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;"/>
+      <polyline points="285.99,224.78 285.61,224.66 285.99,222.80 287.72,224.66 285.99,224.78 " style="stroke-width: 0.75; stroke: #B3B3B3; stroke-dasharray: 1.00,3.00;"/>
+      <circle cx="286.54" cy="224.47" r="4.05" style="stroke-width: 0.75; stroke: #B22222; fill: #B22222;"/>
+      <line x1="282.49" y1="228.52" x2="290.59" y2="220.42" style="stroke-width: 1.50;"/>
+      <line x1="282.49" y1="220.42" x2="290.59" y2="228.52" style="stroke-width: 1.50;"/>
+    </g>
+  </g>
+</svg>
+</div></p>
 </div>
 </div>
 <div class="section level2">
@@ -540,11 +538,11 @@ trace the algorithm:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Step 3: Finding matching target parameters</span></span>
 <span><span class="co">#&gt;   Target log-likelihood to match: -43.116313</span></span>
-<span><span class="co">#&gt;   Found parameters:  = 1.575</span></span>
+<span><span class="co">#&gt;   Found parameters: rate = 2</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Step 4: Verification</span></span>
-<span><span class="co">#&gt;   Target log-likelihood at matched params: NA</span></span>
-<span><span class="co">#&gt;   Discrepancy: 7.03e-09</span></span>
+<span><span class="co">#&gt;   Target log-likelihood at matched params: -43.116313</span></span>
+<span><span class="co">#&gt;   Discrepancy: 0.00e+00</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; === Summary ===</span></span>
 <span><span class="co">#&gt;   Status: Equivalent (discrepancy &lt; 1e-6)</span></span></code></pre></div>

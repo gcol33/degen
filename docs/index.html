@@ -155,14 +155,14 @@
 <span><span class="va">gamma_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/model_spec_gamma.html">model_spec_gamma</a></span><span class="op">(</span>par <span class="op">=</span> <span class="st">"rate"</span>, known_shape <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">pair</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/equivalence_pair.html">equivalence_pair</a></span><span class="op">(</span><span class="va">exp_model</span>, <span class="va">gamma_model</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="reference/compare_surfaces.html">compare_surfaces</a></span><span class="op">(</span><span class="va">pair</span>, <span class="va">y</span>, tol <span class="op">=</span> <span class="fl">1e-4</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/compare_surfaces.html">compare_surfaces</a></span><span class="op">(</span><span class="va">pair</span>, <span class="va">y</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;surface_comparison&gt;</span></span>
 <span><span class="co">#&gt; Conclusion: Models appear EQUIVALENT</span></span>
-<span><span class="co">#&gt; Points tested: 200</span></span>
-<span><span class="co">#&gt; Max discrepancy: 6.79e-06</span></span>
-<span><span class="co">#&gt; Tolerance: 1.00e-04</span></span>
+<span><span class="co">#&gt; Points tested: 204</span></span>
+<span><span class="co">#&gt; Max discrepancy: 0.00e+00</span></span>
+<span><span class="co">#&gt; Tolerance: 1.00e-06</span></span>
 <span><span class="co">#&gt; Method: grid</span></span></code></pre></div>
-<p>A gamma distribution with shape one is the exponential distribution, so the largest discrepancy over the 200 points tested stays below the tolerance. With the default tolerance of <code>1e-6</code> the discrepancy of the numerical search, about <code>7e-6</code>, would exceed it.</p>
+<p>A gamma distribution with shape one is the exponential distribution, so the largest discrepancy over the points tested stays below the default tolerance of <code>1e-6</code>. The points tested are, in each direction, 100 sampled parameter values and the two values with the lowest and the highest log-likelihood found for that model.</p>
 <p>The second model below has two means that enter the likelihood only through their sum:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sum_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/model_spec.html">model_spec</a></span><span class="op">(</span></span>
@@ -182,12 +182,12 @@
 <span><span class="co">#&gt;   b: NON-IDENTIFIABLE</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Non-identified directions:</span></span>
-<span><span class="co">#&gt;   0.71*a -0.71*b</span></span>
+<span><span class="co">#&gt;   -0.71*a + 0.71*b</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Identified functions:</span></span>
-<span><span class="co">#&gt;   -0.71*a -0.71*b</span></span>
+<span><span class="co">#&gt;   0.71*a + 0.71*b</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Condition number: 4.1e+12</span></span>
+<span><span class="co">#&gt; Condition number: 5.6e+15</span></span>
 <span><span class="co">#&gt; Rank: 1 / 2</span></span></code></pre></div>
 <p>Neither parameter is identified on its own; their sum is.</p>
 </div>
@@ -199,7 +199,7 @@
 <code class="sourceCode R"><span><span class="va">gamma2_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/model_spec_gamma.html">model_spec_gamma</a></span><span class="op">(</span>par <span class="op">=</span> <span class="st">"rate"</span>, known_shape <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>exponential <span class="op">=</span> <span class="va">exp_model</span>, gamma1 <span class="op">=</span> <span class="va">gamma_model</span>,</span>
 <span>               gamma2 <span class="op">=</span> <span class="va">gamma2_model</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/equivalence_classes.html">equivalence_classes</a></span><span class="op">(</span><span class="va">models</span>, <span class="va">y</span>, tol <span class="op">=</span> <span class="fl">1e-4</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="reference/equivalence_classes.html">equivalence_classes</a></span><span class="op">(</span><span class="va">models</span>, <span class="va">y</span><span class="op">)</span></span></code></pre></div>
 <p><code><a href="reference/compare_all_pairs.html">compare_all_pairs()</a></code> returns the full matrix of pairwise comparisons. <code><a href="reference/find_equivalent_to.html">find_equivalent_to()</a></code> lists the models equivalent to one of them. <a href="https://gcol33.github.io/degen/articles/case-studies.html">Case Studies</a> applies this to competing ecological models of population counts.</p>
 </div>
 <div class="section level2">

@@ -65,12 +65,16 @@ y <- rexp(100, rate = 2)
 result <- compare_surfaces(pair, y, n_points = 30, progress = FALSE)
 print(result)
 #> <surface_comparison>
-#> Conclusion: Models are NOT EQUIVALENT
-#> Points tested: 60
-#> Max discrepancy: 2.80e-05
+#> Conclusion: Models appear EQUIVALENT
+#> Points tested: 64
+#> Max discrepancy: 0.00e+00
 #> Tolerance: 1.00e-06
 #> Method: grid
 ```
+
+`Points tested` counts, in each direction, the `n_points` sampled
+configurations and the two configurations with the lowest and the
+highest log-likelihood found for the source model.
 
 ### Interpreting results
 
@@ -96,7 +100,7 @@ point can be matched:
 result_grid <- compare_surfaces(pair, y, n_points = 30,
                                 method = "grid", progress = FALSE)
 result_grid$max_discrepancy
-#> [1] 2.785233e-05
+#> [1] 0
 ```
 
 **When to use**: General-purpose method, good for most cases.
@@ -110,7 +114,7 @@ The optimization method actively searches for counterexamples:
 result_optim <- compare_surfaces(pair, y, n_points = 30,
                                  method = "optimization", progress = FALSE)
 result_optim$max_discrepancy
-#> [1] 3.290648e-05
+#> [1] 0
 ```
 
 **When to use**: When you expect non-equivalence and want to find a
@@ -129,10 +133,13 @@ strict <- compare_surfaces(pair, y, n_points = 30, tol = 1e-8, progress = FALSE)
 relaxed <- compare_surfaces(pair, y, n_points = 30, tol = 1e-4, progress = FALSE)
 
 cat("Strict (tol=1e-8):", strict$equivalent, "max discrepancy:", strict$max_discrepancy, "\n")
-#> Strict (tol=1e-8): FALSE max discrepancy: 3.032093e-05
+#> Strict (tol=1e-8): TRUE max discrepancy: 0
 cat("Relaxed (tol=1e-4):", relaxed$equivalent, "max discrepancy:", relaxed$max_discrepancy, "\n")
-#> Relaxed (tol=1e-4): TRUE max discrepancy: 1.888234e-05
+#> Relaxed (tol=1e-4): TRUE max discrepancy: 0
 ```
+
+The two likelihoods of this pair agree to rounding error, so both
+tolerances give the same conclusion.
 
 **Guidelines**:
 
@@ -163,8 +170,8 @@ result_diff <- compare_surfaces(pair_diff, y, n_points = 30, progress = FALSE)
 print(result_diff)
 #> <surface_comparison>
 #> Conclusion: Models are NOT EQUIVALENT
-#> Points tested: 60
-#> Max discrepancy: 2.71e+02
+#> Points tested: 64
+#> Max discrepancy: 3.41e+02
 #> Tolerance: 1.00e-06
 #> Method: grid
 ```
@@ -190,11 +197,10 @@ models <- list(
 classes <- equivalence_classes(models, y, n_points = 20, progress = FALSE)
 print(classes)
 #> <equiv_classes>
-#> 3 models -> 3 equivalence classes
+#> 3 models -> 2 equivalence classes
 #> 
-#> Class 1: exp
-#> Class 2: gamma1
-#> Class 3: gamma2
+#> Class 1: exp, gamma1 (equivalent)
+#> Class 2: gamma2
 ```
 
 ### Accessing results
@@ -203,18 +209,18 @@ print(classes)
 
 # Number of distinct classes
 n_classes(classes)
-#> [1] 3
+#> [1] 2
 
 # Members of each class
 class_members(classes, 1)
-#> [1] "exp"
+#> [1] "exp"    "gamma1"
 class_members(classes, 2)
-#> [1] "gamma1"
+#> [1] "gamma2"
 
 # Check if two specific models are equivalent
 are_equivalent(classes, "exp", "gamma1")
-#>   exp 
-#> FALSE
+#>  exp 
+#> TRUE
 are_equivalent(classes, "exp", "gamma2")
 #>   exp 
 #> FALSE
@@ -226,10 +232,10 @@ are_equivalent(classes, "exp", "gamma2")
 
 # Pairwise discrepancies
 round(classes$discrepancies, 6)
-#>               exp     gamma1   gamma2
-#> exp      0.000000   0.000031 149.2187
-#> gamma1   0.000031   0.000000 313.8425
-#> gamma2 149.218691 313.842512   0.0000
+#>             exp   gamma1   gamma2
+#> exp      0.0000   0.0000 340.8155
+#> gamma1   0.0000   0.0000 340.8155
+#> gamma2 340.8155 340.8155   0.0000
 ```
 
 ## Batch comparisons
@@ -307,11 +313,11 @@ trace <- debug_comparison(pair, y, par = c(lambda = 2), direction = "A_to_B")
 #> 
 #> Step 3: Finding matching target parameters
 #>   Target log-likelihood to match: -43.116313
-#>   Found parameters:  = 1.575
+#>   Found parameters: rate = 2
 #> 
 #> Step 4: Verification
-#>   Target log-likelihood at matched params: NA
-#>   Discrepancy: 7.03e-09
+#>   Target log-likelihood at matched params: -43.116313
+#>   Discrepancy: 0.00e+00
 #> 
 #> === Summary ===
 #>   Status: Equivalent (discrepancy < 1e-6)

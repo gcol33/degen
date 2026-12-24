@@ -96,7 +96,8 @@ the same likelihood.</p>
 
 
 <dt id="arg-n-points">n_points<a class="anchor" aria-label="anchor" href="#arg-n-points"></a></dt>
-<dd><p>Number of parameter points to sample (default 100)</p></dd>
+<dd><p>Number of parameter points to sample, a positive whole
+number (default 100)</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
@@ -148,6 +149,14 @@ grid points are evaluated in parallel.</p></dd>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The comparison is performed in both directions (A to B and B to A) to ensure
 the equivalence relation is symmetric.</p>
+<p>Besides the <code>n_points</code> sampled configurations, each direction tests the
+configurations with the lowest and the highest log-likelihood found for the
+source model, so a model that reaches log-likelihood values the other
+cannot reach is detected whichever points are sampled.</p>
+<p>A discrepancy is the absolute difference between the two log-likelihood
+values. A difference within floating-point rounding of the value itself
+(four times the machine epsilon, relative) is reported as zero, which
+matters only where the log-likelihood is very large in magnitude.</p>
 <p>Note that this provides numerical evidence, not mathematical proof. A
 conclusion of equivalence means no counterexample was found within the
 tested region of parameter space.</p>

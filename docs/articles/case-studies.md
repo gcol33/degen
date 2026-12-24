@@ -103,10 +103,10 @@ print(classes)
 cat("Pairwise maximum discrepancies:\n")
 #> Pairwise maximum discrepancies:
 print(round(classes$discrepancies, 4))
-#>             exponential    logistic    gompertz
-#> exponential           0 8765923.472 2357380.229
-#> logistic        8765923       0.000    6041.001
-#> gompertz        2357380    6041.001       0.000
+#>             exponential     logistic     gompertz
+#> exponential           0 2.427516e+07 2.427431e+07
+#> logistic       24275161 0.000000e+00 8.515797e+02
+#> gompertz       24274310 8.515797e+02 0.000000e+00
 
 # Check specific pairs
 cat("\nAre exponential and logistic equivalent?",
@@ -433,9 +433,9 @@ ep <- equivalence_pair(pair1$model_a, pair1$model_b)
 result <- compare_surfaces(ep, y, n_points = 30, tol = 1e-6, progress = FALSE)
 print(result)
 #> <surface_comparison>
-#> Conclusion: Models are NOT EQUIVALENT
-#> Points tested: 60
-#> Max discrepancy: 2.80e-05
+#> Conclusion: Models appear EQUIVALENT
+#> Points tested: 64
+#> Max discrepancy: 0.00e+00
 #> Tolerance: 1.00e-06
 #> Method: grid
 ```
@@ -458,8 +458,8 @@ result2 <- compare_surfaces(ep2, y_norm, n_points = 30, tol = 1e-4, progress = F
 print(result2)
 #> <surface_comparison>
 #> Conclusion: Models are NOT EQUIVALENT
-#> Points tested: 60
-#> Max discrepancy: 6.60e+02
+#> Points tested: 64
+#> Max discrepancy: 1.27e+17
 #> Tolerance: 1.00e-04
 #> Method: grid
 ```
@@ -479,8 +479,8 @@ result3 <- compare_surfaces(ep3, y, n_points = 30, tol = 1e-6, progress = FALSE)
 print(result3)
 #> <surface_comparison>
 #> Conclusion: Models are NOT EQUIVALENT
-#> Points tested: 60
-#> Max discrepancy: 4.53e+03
+#> Points tested: 64
+#> Max discrepancy: 5.62e+07
 #> Tolerance: 1.00e-06
 #> Method: grid
 ```

@@ -105,8 +105,8 @@ result <- compare_surfaces(pair, y, n_points = 30, tol = 1e-4)
 print(result)
 #> <surface_comparison>
 #> Conclusion: Models appear EQUIVALENT
-#> Points tested: 60
-#> Max discrepancy: 4.83e-06
+#> Points tested: 64
+#> Max discrepancy: 0.00e+00
 #> Tolerance: 1.00e-04
 #> Method: grid
 ```
