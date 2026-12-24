@@ -56,21 +56,7 @@ symbolic_fisher <- function(spec,
   }
 
   # Try analytical computation
-  info_mat <- NULL
-
-  if (!is.null(dist)) {
-    info_mat <- tryCatch(
-      compute_analytical_fisher(dist, par, n, size = binomial_trials(spec)),
-      error = function(e) NULL
-    )
-  }
-
-  # A closed form only applies when it covers exactly the spec's parameters
-  # under the names the formula expects
-  if (!is.null(info_mat) &&
-      (!all(dim(info_mat) == spec$n_par) || !all(is.finite(info_mat)))) {
-    info_mat <- NULL
-  }
+  info_mat <- if (!is.null(dist)) closed_form_fisher(spec, par, n, dist)
 
   if (is.null(info_mat)) {
     if (method == "analytical") {
@@ -141,15 +127,40 @@ detect_distribution <- function(name) {
   NULL
 }
 
+#' Closed-form Fisher information of a model specification
+#'
+#' A closed form applies only when it covers exactly the spec's parameters
+#' under the names the formula expects.
+#'
+#' @param spec A model_spec object
+#' @param par Named numeric vector of parameter values
+#' @param n Number of observations
+#' @param dist Distribution name as returned by `detect_distribution()`
+#'
+#' @return Information matrix, or NULL if no closed form applies
+#' @noRd
+closed_form_fisher <- function(spec, par, n, dist) {
+  par <- unlist(par)[spec$par_names]
+  info <- compute_analytical_fisher(dist, par, n, size = binomial_trials(spec))
+
+  applies <- !is.null(info) && all(dim(info) == spec$n_par) &&
+    all(is.finite(info))
+  if (applies) info else NULL
+}
+
 #' Compute analytical Fisher information for known distributions
 #' @noRd
 compute_analytical_fisher <- function(dist, par, n, size = 1) {
   switch(dist,
     normal = {
-      mu <- par["mu"]
-      sigma <- par["sigma"]
-      if (is.na(sigma)) sigma <- sqrt(par["var"])
-      matrix(c(n / sigma^2, 0, 0, 2 * n / sigma^2), nrow = 2)
+      if (is.na(par["sigma"])) {
+        # Variance parameterization: I(var) = n / (2 var^2)
+        var <- par["var"]
+        matrix(c(n / var, 0, 0, n / (2 * var^2)), nrow = 2)
+      } else {
+        sigma <- par["sigma"]
+        matrix(c(n / sigma^2, 0, 0, 2 * n / sigma^2), nrow = 2)
+      }
     },
     exponential = {
       rate <- par["rate"]

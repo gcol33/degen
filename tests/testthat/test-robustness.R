@@ -308,3 +308,60 @@ test_that("find_equivalent_to keeps one comparison per duplicated name", {
   expect_true(found$comparisons[[1]]$equivalent)
   expect_false(found$comparisons[[2]]$equivalent)
 })
+
+test_that("fisher_analytical falls back when a closed form does not fit the spec", {
+  set.seed(1)
+  y <- rnorm(100)
+  g <- rgamma(100, shape = 2, rate = 1)
+
+  cases <- list(
+    list(model_spec_normal("mean", known_sd = 2), y, c(mu = 0)),
+    list(model_spec_normal("sd", known_mean = 0), y, c(sigma = 1)),
+    list(model_spec_gamma("rate", known_shape = 2), g, c(rate = 1)),
+    list(model_spec_gamma("shape_scale"), g, c(shape = 2, scale = 1))
+  )
+  for (case in cases) {
+    expect_message(info <- fisher_analytical(case[[1]], case[[2]], case[[3]]),
+                   "Using numerical")
+    expect_equal(info$matrix,
+                 fisher_information(case[[1]], case[[2]], case[[3]])$matrix)
+  }
+
+  expect_error(
+    suppressMessages(fisher_analytical(model_spec_normal(), y, c(mu = 0))),
+    "Missing parameter\\(s\\): sigma"
+  )
+})
+
+test_that("fisher_analytical and symbolic_fisher share their closed forms", {
+  set.seed(1)
+  cases <- list(
+    list(model_spec_normal(), rnorm(50), c(mu = 0, sigma = 1)),
+    list(model_spec_exponential(), rexp(50), c(rate = 1)),
+    list(model_spec_poisson(), rpois(50, 3), c(lambda = 3)),
+    list(model_spec_gamma(), rgamma(50, 2), c(shape = 2, rate = 1)),
+    list(model_spec_beta(), rbeta(50, 2, 3), c(shape1 = 2, shape2 = 3)),
+    list(model_spec_lognormal(), rlnorm(50), c(meanlog = 0, sdlog = 1))
+  )
+  for (case in cases) {
+    info <- fisher_analytical(case[[1]], case[[2]], case[[3]])
+    expect_identical(info$type, "analytical")
+    expect_equal(info$matrix,
+                 symbolic_fisher(case[[1]], case[[2]], case[[3]])$matrix)
+  }
+})
+
+test_that("normal closed form handles the variance parameterization", {
+  spec <- model_spec(
+    loglik_fn = function(y, mu, var) sum(dnorm(y, mu, sqrt(var), log = TRUE)),
+    par_names = c("mu", "var"),
+    par_bounds = list(var = c(1e-6, Inf)),
+    name = "Normal"
+  )
+  y <- numeric(100)
+
+  for (fisher in list(fisher_analytical, symbolic_fisher)) {
+    info <- fisher(spec, y, c(mu = 0, var = 4))
+    expect_equal(unname(info$matrix), diag(c(100 / 4, 100 / (2 * 4^2))))
+  }
+})

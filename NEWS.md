@@ -16,6 +16,8 @@
 * `fit_model()` raises an error that names the cause when the log-likelihood is not finite, for example for `NA` in `y` or data outside the model's support. Before, it stopped inside `optim()` or returned a fit with a log-likelihood of `-1e10`. Missing values are still accepted when the log-likelihood function handles them.
 * `compare_all_pairs()` and `find_equivalent_to()` name the unnamed elements of a partly named list (`model_<i>`, `candidate_<i>`), and `find_equivalent_to()` keeps every comparison when names are missing or duplicated.
 * The `model_spec_*()` helpers for standard distributions include a simulator, so `simulate()` works on them without `add_simulator()`. `model_spec()` gains a `simulate_fn` argument.
+* `fisher_analytical()` falls back to numerical computation, as documented, when the closed form does not cover the spec's parameters (single-parameter normal, gamma with scale or known shape); these cases raised an error before. It now shares its closed forms with `symbolic_fisher()`.
+* `symbolic_fisher()` returns `n / (2 var^2)` for the variance of a normal model parameterized by `var`; before, it returned `2n / var`.
 
 # degen 0.15.0
 

@@ -15,15 +15,16 @@ fisher_analytical(spec, y, par, distribution = NULL)
 
 \item{distribution}{Optional distribution name. If NULL, attempts to detect
 from spec$name. Supported: "normal", "exponential", "poisson", "gamma",
-"binomial", "beta"}
+"binomial", "beta", "lognormal"}
 }
 \value{
 A \code{fisher_info} object
 }
 \description{
 For standard distributions, compute the Fisher information matrix using
-known closed-form expressions. Falls back to numerical computation for
-unknown distributions.
+known closed-form expressions. Falls back to numerical computation, with a
+message, for unknown distributions and for specs whose parameters the closed
+form does not cover (for example a normal model with known sd).
 }
 \examples{
 spec <- model_spec_normal()
