@@ -271,6 +271,7 @@ detect_linear_reparam <- function(spec_a,
   bounds_b <- propose_bounds(spec_b, y)
 
   samples_a <- sample_par_space(bounds_a, n_test, method = "lhs")
+  anchors_b <- loglik_anchors(spec_b, y, bounds_b)
 
   # For each A sample, find matching B parameters
   par_pairs <- vector("list", n_test)
@@ -291,7 +292,7 @@ detect_linear_reparam <- function(spec_a,
     }
 
     # Find matching B parameters
-    match_result <- find_equivalent_par(spec_b, y, ll_a, bounds_b)
+    match_result <- find_equivalent_par(spec_b, y, ll_a, bounds_b, anchors_b)
 
     if (match_result$discrepancy < tol) {
       par_pairs[[i]] <- list(a = par_a, b = match_result$par)

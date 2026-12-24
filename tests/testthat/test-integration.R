@@ -192,11 +192,33 @@ test_that("equivalence detection is symmetric", {
 test_that("equivalence classes are transitive", {
   skip_on_cran()
 
-  # Create three models where A~B and B~C, so A~C
+  # Weibull(shape = 1) with scale s is the exponential with rate 1 / s, so
+  # its bounds are the reciprocals of the rate bounds
   models <- list(
     exp = make_exp_spec(),
     gamma1 = make_gamma_spec(shape = 1),
-    # Weibull with shape=1 is also equivalent to exponential
+    weibull1 = make_weibull_spec(shape = 1,
+                                 bounds = list(scale = c(1 / 100, 1e6)))
+  )
+
+  set.seed(42)
+  y <- rexp(40, rate = 2)
+
+  classes <- equivalence_classes(models, y, n_points = 10, tol = 1e-3)
+
+  expect_equal(classes$n_classes, 1)
+  expect_true(are_equivalent(classes, "exp", "gamma1"))
+  expect_true(are_equivalent(classes, "gamma1", "weibull1"))
+  expect_true(are_equivalent(classes, "exp", "weibull1"))
+})
+
+test_that("bounds that exclude part of a reparameterization separate the models", {
+  skip_on_cran()
+
+  # Scale in [1e-6, 100] corresponds to rate in [0.01, 1e6], which reaches
+  # log-likelihood values the rate bounds [1e-6, 100] do not
+  models <- list(
+    exp = make_exp_spec(),
     weibull1 = make_weibull_spec(shape = 1)
   )
 
@@ -205,7 +227,5 @@ test_that("equivalence classes are transitive", {
 
   classes <- equivalence_classes(models, y, n_points = 10, tol = 1e-3)
 
-  # All three should be equivalent (same class)
-  # Note: Weibull(1) with scale s has rate 1/s, so they're equivalent
-  # but the parameterization differs - this tests the algorithm's robustness
+  expect_equal(classes$n_classes, 2)
 })

@@ -1,6 +1,11 @@
 # degen (development version)
 
 * `compare_surfaces()` now refines each likelihood match with Newton steps, so models with identical likelihoods are reported as equivalent at the default `tol = 1e-6`. Before, the optimizer's parameter tolerance left discrepancies near 1e-5, and pairs such as Exponential vs Gamma(shape = 1) were reported as not equivalent unless `tol` was relaxed. This also affects `equivalence_classes()`, `compare_all_pairs()`, `find_equivalent_to()` and the sensitivity functions.
+* `compare_surfaces()` finds the matching parameter when it lies in a small part of the other model's bounds. The match is now located on the segment between a low and a high log-likelihood point of the target model before the local search runs. Before, a reciprocal reparameterization such as Weibull(shape = 1, scale) against Exponential(rate), with corresponding bounds, was reported as not equivalent.
+* `compare_surfaces()` also tests the parameter points with the lowest and the highest log-likelihood found for each model, so two models whose log-likelihood ranges differ are separated for every seed. `n_tested` and the evidence tables include these points.
+* `compare_surfaces(method = "optimization")` no longer crashes R when both models have two or more parameters; the outer search uses `nlminb()` because L-BFGS-B cannot be nested in itself.
+* `compare_surfaces()` reports a discrepancy within floating-point rounding of the log-likelihood value as zero.
+* `compare_surfaces()` checks that `n_points` is a positive whole number.
 * `compare_surfaces()` no longer reports equivalence when a model's log-likelihood is not finite at any sampled point (for example data outside the model's support). It warns and returns `equivalent = FALSE` with `max_discrepancy = NA`.
 * `equivalence_classes()` returns a correct `membership` vector when `specs` has missing or duplicated names; unnamed elements are named `model_<i>`.
 * `profile_ci()` no longer fails when the profile grid contains points where the log-likelihood is `NaN`, and `profile_likelihood()` returns an empty data frame when the parameter sits on its bound.

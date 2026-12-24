@@ -267,3 +267,131 @@ test_that("format shows NOT EQUIVALENT for non-equivalent models", {
 
   expect_match(format(result), "NOT EQUIVALENT")
 })
+
+test_that("a match is found when the reparameterization is a reciprocal", {
+  exp_spec <- make_exp_spec()
+  weibull_spec <- model_spec(
+    loglik_fn = function(y, scale) {
+      sum(dweibull(y, shape = 1, scale = scale, log = TRUE))
+    },
+    par_names = "scale",
+    par_bounds = list(scale = c(1 / 100, 1e6)),
+    name = "Weibull(1)"
+  )
+
+  set.seed(42)
+  y <- rexp(40, rate = 2)
+
+  # The matching scale 1 / rate lies in a sliver of the scale bounds
+  for (rate in c(97, 50, 2, 1e-3)) {
+    target_ll <- loglik(exp_spec, y, c(lambda = rate))
+    match <- find_equivalent_par(weibull_spec, y, target_ll,
+                                 propose_bounds(weibull_spec, y))
+    expect_lt(match$discrepancy, 1e-6)
+    expect_equal(loglik(weibull_spec, y, match$par), target_ll,
+                 tolerance = 1e-9)
+  }
+
+  # Below the log-likelihood at the upper scale bound the match is unique
+  target_ll <- loglik(exp_spec, y, c(lambda = 97))
+  match <- find_equivalent_par(weibull_spec, y, target_ll,
+                               propose_bounds(weibull_spec, y))
+  expect_equal(unname(match$par), 1 / 97, tolerance = 1e-6)
+})
+
+test_that("a likelihood value outside the target's range is reported as a gap", {
+  exp_spec <- make_exp_spec()
+
+  set.seed(42)
+  y <- rexp(40, rate = 2)
+  bounds <- propose_bounds(exp_spec, y)
+  max_ll <- loglik(exp_spec, y, c(lambda = 1 / mean(y)))
+
+  match <- find_equivalent_par(exp_spec, y, max_ll + 5, bounds)
+  expect_equal(match$discrepancy, 5, tolerance = 1e-6)
+  expect_equal(unname(match$par), 1 / mean(y), tolerance = 1e-4)
+})
+
+test_that("loglik_anchors bracket the range of the log-likelihood", {
+  spec <- make_normal_spec()
+
+  set.seed(1)
+  y <- rnorm(30, mean = 3, sd = 2)
+
+  anchors <- loglik_anchors(spec, y, propose_bounds(spec, y))
+  mle_ll <- loglik(spec, y, c(mu = mean(y),
+                              sigma = sqrt(mean((y - mean(y))^2))))
+
+  expect_equal(anchors$high$ll, mle_ll, tolerance = 1e-6)
+  expect_lt(anchors$low$ll, mle_ll - 1e6)
+
+  never_finite <- model_spec(
+    loglik_fn = function(y, a) NaN,
+    par_names = "a",
+    par_bounds = list(a = c(0, 1)),
+    validate = FALSE
+  )
+  expect_null(loglik_anchors(never_finite, y, propose_bounds(never_finite, y)))
+})
+
+test_that("box_corners covers all corners or grows linearly", {
+  corners <- box_corners(c(0, 10), c(1, 20))
+  expect_equal(nrow(corners), 4)
+  expect_setequal(corners[, 1], c(0, 1))
+  expect_setequal(corners[, 2], c(10, 20))
+
+  many <- box_corners(rep(0, 8), rep(1, 8))
+  expect_equal(dim(many), c(2 + 2 * 8, 8))
+})
+
+test_that("n_points must be a positive whole number", {
+  pair <- equivalence_pair(make_exp_spec(), make_gamma1_spec())
+
+  set.seed(42)
+  y <- rexp(20, rate = 2)
+
+  for (method in c("grid", "optimization")) {
+    for (bad in list(0, -1, 2.5, NA_real_, c(5, 5), "5")) {
+      expect_error(
+        compare_surfaces(pair, y, n_points = bad, method = method,
+                         progress = FALSE),
+        "`n_points` must be a positive whole number"
+      )
+    }
+  }
+})
+
+test_that("optimization method handles two-parameter models on both sides", {
+  skip_on_cran()
+
+  sd_spec <- make_normal_spec()
+  var_spec <- model_spec(
+    loglik_fn = function(y, m, v) sum(dnorm(y, m, sqrt(v), log = TRUE)),
+    par_names = c("m", "v"),
+    par_bounds = list(m = c(-100, 100), v = c(1e-12, 1e4)),
+    name = "Normal (variance)"
+  )
+
+  set.seed(1)
+  y <- rnorm(50, mean = 3, sd = 2)
+
+  result <- compare_surfaces(equivalence_pair(sd_spec, var_spec), y,
+                             n_points = 3, method = "optimization",
+                             progress = FALSE)
+  expect_true(result$equivalent)
+  expect_lt(result$max_discrepancy, 1e-6)
+})
+
+test_that("optimization method separates models with different ranges", {
+  skip_on_cran()
+
+  pair <- equivalence_pair(make_exp_spec(), make_gamma2_spec())
+
+  for (seed in 1:5) {
+    set.seed(seed)
+    y <- rexp(40, rate = 2)
+    result <- compare_surfaces(pair, y, n_points = 3,
+                               method = "optimization", progress = FALSE)
+    expect_false(result$equivalent)
+  }
+})

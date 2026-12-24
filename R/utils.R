@@ -20,6 +20,22 @@ check_numeric <- function(x, name = deparse(substitute(x)), allow_null = FALSE) 
   invisible(TRUE)
 }
 
+#' Check that input is a positive whole number
+#'
+#' @param x Object to check
+#' @param name Name of the argument for error messages
+#'
+#' @return Invisibly returns TRUE if valid, otherwise throws an error
+#' @noRd
+check_count <- function(x, name = deparse(substitute(x))) {
+  valid <- is.numeric(x) && length(x) == 1 && is.finite(x) &&
+    x >= 1 && x == round(x)
+  if (!valid) {
+    stop(sprintf("`%s` must be a positive whole number", name), call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
 #' Check that input is a function
 #'
 #' @param x Object to check
