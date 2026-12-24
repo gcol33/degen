@@ -270,3 +270,41 @@ test_that("fit_model accepts missing values the log-likelihood handles", {
 
   expect_equal(fit_model(spec, c(y, NA))$par, fit_model(spec, y)$par)
 })
+
+# Batch comparisons with incomplete names ------------------------------------
+
+test_that("batch comparisons name unnamed models by position", {
+  set.seed(1)
+  y <- rexp(30)
+  models <- list(
+    exp = model_spec_exponential(),
+    model_spec_gamma("rate", known_shape = 1),
+    model_spec_gamma("rate", known_shape = 2)
+  )
+
+  pairs <- compare_all_pairs(models, y, n_points = 5)
+  expect_identical(pairs$model_names, c("exp", "model_2", "model_3"))
+  expect_identical(rownames(pairs$matrix), pairs$model_names)
+  expect_named(pairs$comparisons,
+               c("exp_vs_model_2", "exp_vs_model_3", "model_2_vs_model_3"))
+
+  found <- find_equivalent_to(models$exp, models, y, n_points = 5)
+  expect_identical(found$equivalent, c("exp", "candidate_2"))
+  expect_identical(found$not_equivalent, "candidate_3")
+  expect_named(found$comparisons, c("exp", "candidate_2", "candidate_3"))
+  expect_true(all(vapply(found$comparisons, is_surface_comparison, logical(1))))
+})
+
+test_that("find_equivalent_to keeps one comparison per duplicated name", {
+  set.seed(1)
+  y <- rexp(30)
+  candidates <- list(
+    a = model_spec_gamma("rate", known_shape = 1),
+    a = model_spec_gamma("rate", known_shape = 2)
+  )
+
+  found <- find_equivalent_to(model_spec_exponential(), candidates, y,
+                              n_points = 5)
+  expect_true(found$comparisons[[1]]$equivalent)
+  expect_false(found$comparisons[[2]]$equivalent)
+})

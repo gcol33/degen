@@ -3,7 +3,8 @@
 #' Given a list of model specifications, determine which models are
 #' observationally equivalent and group them into equivalence classes.
 #'
-#' @param specs A named list of `model_spec` objects
+#' @param specs A named list of `model_spec` objects. Unnamed elements are
+#'   called `model_<i>`, with `i` their position.
 #' @param y Numeric vector of observed data
 #' @param n_points Number of parameter points to sample for each comparison
 #' @param tol Tolerance for equivalence (default 1e-6)
@@ -82,12 +83,7 @@ equivalence_classes <- function(specs,
   }
 
   # Ensure names
-  if (is.null(names(specs))) {
-    names(specs) <- rep("", length(specs))
-  }
-  unnamed <- is.na(names(specs)) | names(specs) == ""
-  names(specs)[unnamed] <- paste0("model_", which(unnamed))
-
+  specs <- name_elements(specs, "model")
   model_names <- names(specs)
   n_models <- length(specs)
 

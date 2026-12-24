@@ -14,7 +14,8 @@ compare_all_pairs(
 )
 }
 \arguments{
-\item{models}{Named list of \code{model_spec} objects}
+\item{models}{Named list of \code{model_spec} objects. Unnamed elements are
+called \verb{model_<i>}, with \code{i} their position.}
 
 \item{y}{Numeric vector of observed data}
 

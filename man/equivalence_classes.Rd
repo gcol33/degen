@@ -15,7 +15,8 @@ equivalence_classes(
 )
 }
 \arguments{
-\item{specs}{A named list of \code{model_spec} objects}
+\item{specs}{A named list of \code{model_spec} objects. Unnamed elements are
+called \verb{model_<i>}, with \code{i} their position.}
 
 \item{y}{Numeric vector of observed data}
 

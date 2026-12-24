@@ -6,7 +6,8 @@
 #'
 #' Perform pairwise comparisons between all models in a list.
 #'
-#' @param models Named list of `model_spec` objects
+#' @param models Named list of `model_spec` objects. Unnamed elements are
+#'   called `model_<i>`, with `i` their position.
 #' @param y Numeric vector of observed data
 #' @param n_points Number of parameter points to sample per comparison
 #' @param tol Tolerance for likelihood equality
@@ -38,11 +39,8 @@ compare_all_pairs <- function(models, y, n_points = 50, tol = 1e-6,
   }
 
   n_models <- length(models)
+  models <- name_elements(models, "model")
   model_names <- names(models)
-  if (is.null(model_names)) {
-    model_names <- paste0("model_", seq_len(n_models))
-    names(models) <- model_names
-  }
 
   # Generate all pairs
   pairs <- utils::combn(n_models, 2, simplify = FALSE)
@@ -165,7 +163,8 @@ equivalence_matrix <- function(x, ...) {
 #' Search a list of models to find those equivalent to a specified reference.
 #'
 #' @param reference A `model_spec` object (the reference model)
-#' @param candidates Named list of `model_spec` objects to test
+#' @param candidates Named list of `model_spec` objects to test. Unnamed
+#'   elements are called `candidate_<i>`, with `i` their position.
 #' @param y Numeric vector of observed data
 #' @param n_points Number of parameter points to sample per comparison
 #' @param tol Tolerance for likelihood equality
@@ -202,11 +201,8 @@ find_equivalent_to <- function(reference, candidates, y,
   }
 
   n_candidates <- length(candidates)
+  candidates <- name_elements(candidates, "candidate")
   candidate_names <- names(candidates)
-  if (is.null(candidate_names)) {
-    candidate_names <- paste0("candidate_", seq_len(n_candidates))
-    names(candidates) <- candidate_names
-  }
 
   if (verbose) {
     cat(sprintf("Testing %d candidates against reference...\n", n_candidates))
@@ -226,7 +222,7 @@ find_equivalent_to <- function(reference, candidates, y,
 
     pair <- equivalence_pair(reference, candidates[[i]])
     result <- compare_surfaces(pair, y, n_points = n_points, tol = tol, cl = cl)
-    comparisons[[name]] <- result
+    comparisons[[i]] <- result
 
     if (result$equivalent) {
       equivalent <- c(equivalent, name)

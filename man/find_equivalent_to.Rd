@@ -17,7 +17,8 @@ find_equivalent_to(
 \arguments{
 \item{reference}{A \code{model_spec} object (the reference model)}
 
-\item{candidates}{Named list of \code{model_spec} objects to test}
+\item{candidates}{Named list of \code{model_spec} objects to test. Unnamed
+elements are called \verb{candidate_<i>}, with \code{i} their position.}
 
 \item{y}{Numeric vector of observed data}
 

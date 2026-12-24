@@ -36,6 +36,22 @@ check_count <- function(x, name = deparse(substitute(x))) {
   invisible(TRUE)
 }
 
+#' Name the unnamed elements of a list by position
+#'
+#' @param x List, possibly without names or with missing or empty names
+#' @param prefix Prefix of the generated names (`<prefix>_<position>`)
+#'
+#' @return `x` with a non-empty name for every element
+#' @noRd
+name_elements <- function(x, prefix) {
+  nms <- names(x)
+  if (is.null(nms)) nms <- rep("", length(x))
+  unnamed <- is.na(nms) | nms == ""
+  nms[unnamed] <- paste0(prefix, "_", which(unnamed))
+  names(x) <- nms
+  x
+}
+
 #' Check that input is a function
 #'
 #' @param x Object to check
