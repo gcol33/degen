@@ -413,3 +413,27 @@ test_that("plot methods draw exact matches and directions without evidence", {
   result$evidence$A_to_B$discrepancy <- NA_real_
   expect_no_error(plot(result))
 })
+
+test_that("grid method matches a two-parameter reparameterization closely", {
+  sd_spec <- model_spec(
+    loglik_fn = function(y, mu, sigma) sum(dnorm(y, mu, sigma, log = TRUE)),
+    par_names = c("mu", "sigma"),
+    par_bounds = list(mu = c(-100, 100), sigma = c(0.01, 100)),
+    name = "Normal(sd)"
+  )
+  var_spec <- model_spec(
+    loglik_fn = function(y, m, v) sum(dnorm(y, m, sqrt(v), log = TRUE)),
+    par_names = c("m", "v"),
+    par_bounds = list(m = c(-100, 100), v = c(1e-4, 1e4)),
+    name = "Normal(var)"
+  )
+  pair <- equivalence_pair(sd_spec, var_spec)
+
+  for (seed in 1:5) {
+    set.seed(seed)
+    y <- rnorm(50, mean = 2, sd = 1.5)
+    result <- compare_surfaces(pair, y, n_points = 50, progress = FALSE)
+    expect_true(result$equivalent)
+    expect_lt(result$max_discrepancy, 1e-9)
+  }
+})
