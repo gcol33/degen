@@ -389,7 +389,7 @@ profile_likelihood <- function(spec, y, par, which_par, n_points = 20) {
   }
 
   data.frame(
-    parameter = which_par,
+    parameter = rep(which_par, length(grid)),
     value = grid,
     loglik = profile_ll,
     stringsAsFactors = FALSE
@@ -457,17 +457,15 @@ profile_ci <- function(spec, y, par, level = 0.95, n_points = 50, which_par = NU
 
     # Normalize to max = 0
     ll <- profile$loglik
-    ll_norm <- ll - max(ll, na.rm = TRUE)
-
-    # Find where profile crosses threshold
     vals <- profile$value
-    above_threshold <- which(ll_norm >= -threshold)
 
-    if (length(above_threshold) == 0) {
-      # Profile is too flat or didn't capture the CI
+    if (!any(is.finite(ll))) {
+      # No grid point with a finite profile log-likelihood
       lower <- NA_real_
       upper <- NA_real_
     } else {
+      ll_norm <- ll - max(ll[is.finite(ll)])
+
       # Approximate CI bounds by interpolation
       lower <- find_ci_bound(vals, ll_norm, -threshold, "lower")
       upper <- find_ci_bound(vals, ll_norm, -threshold, "upper")
@@ -491,20 +489,24 @@ profile_ci <- function(spec, y, par, level = 0.95, n_points = 50, which_par = NU
 find_ci_bound <- function(vals, ll_norm, threshold, side = c("lower", "upper")) {
   side <- match.arg(side)
 
-  # Find where profile crosses threshold
-  above <- ll_norm >= threshold
+  # Find where profile crosses threshold; a grid point without a
+  # log-likelihood value (NA/NaN) lies outside the interval
+  above <- !is.na(ll_norm) & ll_norm >= threshold
   n <- length(vals)
+
+  # Linear interpolation between a point outside and a point inside the
+  # interval; without a finite value outside, the inside point is the bound
+  crossing <- function(outside, inside) {
+    if (!is.finite(ll_norm[outside])) return(vals[inside])
+    vals[outside] + (threshold - ll_norm[outside]) *
+      (vals[inside] - vals[outside]) / (ll_norm[inside] - ll_norm[outside])
+  }
 
   if (side == "lower") {
     # Find first crossing from below
     for (i in seq_len(n - 1)) {
       if (!above[i] && above[i + 1]) {
-        # Linear interpolation
-        x1 <- vals[i]
-        x2 <- vals[i + 1]
-        y1 <- ll_norm[i]
-        y2 <- ll_norm[i + 1]
-        return(x1 + (threshold - y1) * (x2 - x1) / (y2 - y1))
+        return(crossing(outside = i, inside = i + 1))
       }
     }
     # If no crossing found, return the minimum value if above threshold
@@ -512,14 +514,9 @@ find_ci_bound <- function(vals, ll_norm, threshold, side = c("lower", "upper")) 
     return(NA_real_)
   } else {
     # Find last crossing from above
-    for (i in seq(n - 1, 1)) {
+    for (i in rev(seq_len(n - 1))) {
       if (above[i] && !above[i + 1]) {
-        # Linear interpolation
-        x1 <- vals[i]
-        x2 <- vals[i + 1]
-        y1 <- ll_norm[i]
-        y2 <- ll_norm[i + 1]
-        return(x1 + (threshold - y1) * (x2 - x1) / (y2 - y1))
+        return(crossing(outside = i + 1, inside = i))
       }
     }
     # If no crossing found, return the maximum value if above threshold
