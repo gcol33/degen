@@ -105,7 +105,12 @@ closed-form, "numerical" forces numerical computation</p></dd>
 <li><p>Binomial (prob): I = n/(prob * (1-prob))</p></li>
 <li><p>Beta (shape1, shape2): Closed-form involving trigamma</p></li>
 <li><p>Log-normal (mu, sigma): Similar to normal on log scale</p></li>
-</ul><p>The function attempts to detect the distribution from the model name.</p>
+</ul><p>The function detects the distribution from the model name. A closed form is
+used when the parameters carry the names listed above, in any order. The
+normal model may also be given by its variance (<code>var</code>), and these
+alternative names are accepted: <code>mean</code> and <code>sd</code> (normal), <code>meanlog</code> and
+<code>sdlog</code> (log-normal), <code>lambda</code> (exponential), <code>rate</code> (Poisson), <code>p</code>
+(binomial), <code>alpha</code> and <code>beta</code> (beta).</p>
     </div>
 
     <div class="section level2">

@@ -92,6 +92,8 @@
 <code><a href="../reference/fisher_analytical.html">fisher_analytical()</a></code> falls back to numerical computation, as documented, when the closed form does not cover the spec’s parameters (single-parameter normal, gamma with scale or known shape); these cases raised an error before. It now shares its closed forms with <code><a href="../reference/symbolic_fisher.html">symbolic_fisher()</a></code>.</li>
 <li>
 <code><a href="../reference/symbolic_fisher.html">symbolic_fisher()</a></code> returns <code>n / (2 var^2)</code> for the variance of a normal model parameterized by <code>var</code>; before, it returned <code>2n / var</code>.</li>
+<li>
+<code><a href="../reference/fisher_analytical.html">fisher_analytical()</a></code> and <code><a href="../reference/symbolic_fisher.html">symbolic_fisher()</a></code> assign the closed-form entries by parameter name, so a spec that lists its parameters in another order, such as <code>c("sigma", "mu")</code> or <code>c("rate", "shape")</code>, gets each entry under the right label. A closed form is used only when every parameter has a name the formula knows (see <code><a href="../reference/symbolic_fisher.html">?symbolic_fisher</a></code>); other specs are computed numerically.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.15.0" id="degen-0150">degen 0.15.0<a class="anchor" aria-label="anchor" href="#degen-0150"></a></h2>

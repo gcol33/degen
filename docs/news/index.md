@@ -96,6 +96,16 @@
 - [`symbolic_fisher()`](https://gcol33.github.io/degen/reference/symbolic_fisher.md)
   returns `n / (2 var^2)` for the variance of a normal model
   parameterized by `var`; before, it returned `2n / var`.
+- [`fisher_analytical()`](https://gcol33.github.io/degen/reference/fisher_analytical.md)
+  and
+  [`symbolic_fisher()`](https://gcol33.github.io/degen/reference/symbolic_fisher.md)
+  assign the closed-form entries by parameter name, so a spec that lists
+  its parameters in another order, such as `c("sigma", "mu")` or
+  `c("rate", "shape")`, gets each entry under the right label. A closed
+  form is used only when every parameter has a name the formula knows
+  (see
+  [`?symbolic_fisher`](https://gcol33.github.io/degen/reference/symbolic_fisher.md));
+  other specs are computed numerically.
 
 ## degen 0.15.0
 
